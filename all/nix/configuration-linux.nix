@@ -45,18 +45,4 @@
     after = [ "mnt.mount" "network-online.target" "rebuild-on-boot.service" ];
     unitConfig.ConditionPathExists = "/mnt/additions.nix";
   };
-
-  environment.interactiveShellInit = ''
-    if [ -d /mnt/share ] && { [ "$PWD" = "$HOME" ] || [ "$PWD" = / ]; }; then
-      cd /mnt/share
-    fi
-  '';
-
-  programs.git = {
-    enable = true;
-    config = {
-      user.name = "agent";
-      user.email = lib.mkDefault "agent";
-    };
-  };
 }
