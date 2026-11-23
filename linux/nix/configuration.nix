@@ -14,8 +14,7 @@
     ./autobuild.nix
     ./agents.nix
     ./agents-linux.nix
-    (if builtins.pathExists /etc/nixos/custom.nix then /etc/nixos/custom.nix else { })
-    (if builtins.pathExists /mnt/share/additions.nix then /mnt/share/additions.nix else { })
+    (if builtins.pathExists /mnt/aivm/additions.nix then /mnt/aivm/additions.nix else { })
   ];
 
   networking = {
