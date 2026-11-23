@@ -2,12 +2,12 @@
 
 BASE_VM="nixos"
 
-if [[ -f .dev-vm ]]; then
-  VM_ID=$(cat .dev-vm)
+if [[ -f .aivm ]]; then
+  VM_ID=$(cat .aivm)
 else
   VM_ID=$(cat /proc/sys/kernel/random/uuid)
   VM_ID="${BASE_VM}--${VM_ID}"
-  echo "$VM_ID" > .dev-vm
+  echo "$VM_ID" > .aivm
 fi
 if [[ ! -d .claude ]]; then
   mkdir .claude
