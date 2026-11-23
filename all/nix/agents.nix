@@ -1,99 +1,122 @@
-{ modulesPath, config, lib, pkgs, ... }:
+{ config, lib, pkgs, ... }:
 
 let
-  agentInstructions = pkgs.writeText "agent-instructions.md" ''
-    # Environment
-    - You are running inside a disposable NixOS VM (Incus), as root.
-    - Permanent packages go into /mnt/share/additions.nix. After adding to it, run `nixos-rebuild
-      switch` yourself.
-    - Binaries live in /run/current-system/sw/bin; /usr/bin is mostly empty.
-    - /mnt/share/ is a folder shared from the host. Files there are the user's real files;
-      everything else in the VM can be freely changed or deleted.
-    - Regarding communication style, avoid "claudisms" and the general LLM filler words, which
-      don't add anything to the conversation. Don't try to impress anyone or sound important. Be
-      plain and straight to the point.
-    - When creating git commits, only do this in a separate branch 'agent', never on 'main' or
-      'master'.
-  '';
+  user = config.agents.user;
+  group = config.users.users.${user}.group;
+  home = config.users.users.${user}.home;
 in
 {
-  environment.systemPackages = with pkgs; [
-    pi-coding-agent
-    opencode
-    claude-code
-  ];
-
-  systemd.tmpfiles.settings."10-agents" = {
-    "/root/.claude/CLAUDE.md"."L+".argument = "${agentInstructions}";
-    "/root/.config/opencode/AGENTS.md"."L+".argument = "${agentInstructions}";
-    "/root/.pi/agent/AGENTS.md"."L+".argument = "${agentInstructions}";
-  };
-
-  # -- claude --------------------------------------------------------------------------------------
-  nixpkgs.config.allowUnfreePredicate = pkg:
-    builtins.elem (lib.getName pkg) [ "claude-code" ];
-  systemd.tmpfiles.settings."10-claude" = {
-    "/root/.claude".d = { mode = "0700"; user = "root"; group = "root"; };
-    "/root/.claude/projects"."L+".argument = "/mnt/share/.claude/projects";
-    "/root/.claude/history.jsonl"."L+".argument = "/mnt/share/.claude/history.jsonl";
-    "/root/.claude/file-history"."L+".argument = "/mnt/share/.claude/file-history";
-    "/root/.claude/plans"."L+".argument = "/mnt/share/.claude/plans";
-    "/root/.claude.json".f = {
-      mode = "0600"; user = "root"; group = "root";
-      argument = builtins.toJSON {
-        hasCompletedOnboarding = true;
-        projects = {
-          "/mnt/share".hasTrustDialogAccepted = true;
-        };
-      };
+  options.agents = {
+    user = lib.mkOption {
+      type = lib.types.str;
+      description = "User the agents run as; their configs live in its home.";
     };
-    "/root/.claude/settings.json".f = {
-      mode = "0600"; user = "root"; group = "root";
-      argument = builtins.toJSON {
-        permissions.defaultMode = "bypassPermissions";
-        skipDangerousModePermissionPrompt = true;
-      };
+
+    instructions = lib.mkOption {
+      type = lib.types.lines;
+      description = "Agent instructions (CLAUDE.md / AGENTS.md content), host-specific.";
+    };
+
+    opencodePackage = lib.mkOption {
+      type = lib.types.package;
+      description = "opencode package to install.";
+    };
+
+    extraOpencodeProviders = lib.mkOption {
+      type = lib.types.attrsOf lib.types.attrs;
+      default = { };
+      description = "Extra entries merged into opencode.json's `provider`, keyed by provider name.";
     };
   };
-  environment.variables.IS_SANDBOX = "1";
 
-  # -- opencode ------------------------------------------------------------------------------------
-  systemd.tmpfiles.settings."10-opencode" = {
-    "/root/.config/opencode".d = { mode = "0700"; user = "root"; group = "root"; };
-    "/root/.config/opencode/opencode.json".f = {
-      mode = "0600"; user = "root"; group = "root";
-      argument = builtins.toJSON {
-        "$schema" = "https://opencode.ai/config.json";
-        model = "dhinfra/deepseek-v4.1-flash";
-        permission = "allow";
-        provider.dhinfra = {
-          npm = "@ai-sdk/openai-compatible";
-          name = "DH Infra Graz";
-          options = {
-            baseURL = "https://api.dhinfra.uni-graz.at/v1";
-            apiKey = "{env:DHINFRA_API_KEY}";
+  config =
+    let
+      agentInstructions = pkgs.writeText "agent-instructions.md" config.agents.instructions;
+    in
+    {
+      environment.systemPackages = with pkgs; [
+        pi-coding-agent
+        config.agents.opencodePackage
+        claude-code
+      ];
+
+      systemd.tmpfiles.settings."10-agents" = {
+        # Create ~/.config owned by agent; otherwise tmpfiles would create it as root.
+        "${home}/.config".d = { mode = "0700"; inherit user group; };
+
+        "${home}/.claude/CLAUDE.md"."L+".argument = "${agentInstructions}";
+        "${home}/.config/opencode/AGENTS.md"."L+".argument = "${agentInstructions}";
+        "${home}/.pi/agent/AGENTS.md"."L+".argument = "${agentInstructions}";
+      };
+
+      # -- claude --------------------------------------------------------------------------------------
+      nixpkgs.config.allowUnfreePredicate = pkg:
+        builtins.elem (lib.getName pkg) [ "claude-code" ];
+      systemd.tmpfiles.settings."10-claude" = {
+        "${home}/.claude".d = { mode = "0700"; inherit user group; };
+        "${home}/.claude/projects"."L+".argument = "/mnt/aivm/.claude/projects";
+        "${home}/.claude/history.jsonl"."L+".argument = "/mnt/aivm/.claude/history.jsonl";
+        "${home}/.claude/file-history"."L+".argument = "/mnt/aivm/.claude/file-history";
+        "${home}/.claude/plans"."L+".argument = "/mnt/aivm/.claude/plans";
+        "${home}/.claude.json".f = {
+          mode = "0600"; inherit user group;
+          argument = builtins.toJSON {
+            hasCompletedOnboarding = true;
+            projects = {
+              "/mnt/aivm".hasTrustDialogAccepted = true;
+            };
           };
-          models."deepseek-v4.1-flash".name = "DeepSeek V4.1 Flash";
+        };
+        "${home}/.claude/settings.json".f = {
+          mode = "0600"; inherit user group;
+          argument = builtins.toJSON {
+            permissions.defaultMode = "bypassPermissions";
+            skipDangerousModePermissionPrompt = true;
+          };
         };
       };
-    };
-  };
+      environment.variables.IS_SANDBOX = "1";
 
-  # -- pi.dev --------------------------------------------------------------------------------------
-  systemd.tmpfiles.settings."10-pi" = {
-    "/root/.pi".d = { mode = "0700"; user = "root"; group = "root"; };
-    "/root/.pi/agent".d = { mode = "0700"; user = "root"; group = "root"; };
-    "/root/.pi/agent/models.json".f = {
-      mode = "0600"; user = "root"; group = "root";
-      argument = builtins.toJSON {
-        providers.dhinfra = {
-          name = "DH Infra Graz";
-          baseUrl = "https://api.dhinfra.uni-graz.at/v1";
-          api = "openai-completions";
-          apiKey = "DHINFRA_API_KEY";
-          models = [ { id = "deepseek-v4.1-flash"; name = "DeepSeek V4.1 Flash"; } ];
+      # -- opencode ------------------------------------------------------------------------------------
+      systemd.tmpfiles.settings."10-opencode" = {
+        "${home}/.config/opencode".d = { mode = "0700"; inherit user group; };
+        "${home}/.config/opencode/opencode.json".f = {
+          mode = "0600"; inherit user group;
+          argument = builtins.toJSON {
+            "$schema" = "https://opencode.ai/config.json";
+            model = "dhinfra/deepseek-v4.1-flash";
+            permission = "allow";
+            provider = {
+              dhinfra = {
+                npm = "@ai-sdk/openai-compatible";
+                name = "DH Infra Graz";
+                options = {
+                  baseURL = "https://api.dhinfra.uni-graz.at/v1";
+                  apiKey = "{env:DHINFRA_API_KEY}";
+                };
+                models."deepseek-v4.1-flash".name = "DeepSeek V4.1 Flash";
+              };
+            } // config.agents.extraOpencodeProviders;
+          };
+        };
+      };
+
+      # -- pi.dev --------------------------------------------------------------------------------------
+      systemd.tmpfiles.settings."10-pi" = {
+        "${home}/.pi".d = { mode = "0700"; inherit user group; };
+        "${home}/.pi/agent".d = { mode = "0700"; inherit user group; };
+        "${home}/.pi/agent/models.json".f = {
+          mode = "0600"; inherit user group;
+          argument = builtins.toJSON {
+            providers.dhinfra = {
+              name = "DH Infra Graz";
+              baseUrl = "https://api.dhinfra.uni-graz.at/v1";
+              api = "openai-completions";
+              apiKey = "DHINFRA_API_KEY";
+              models = [ { id = "deepseek-v4.1-flash"; name = "DeepSeek V4.1 Flash"; } ];
+            };
+          };
         };
       };
     };
-  };
 }
