@@ -44,9 +44,9 @@
     ./core.nix
     ./autobuild.nix
     ./agents.nix
-    ./agents-win-ai-lab.nix
-    ./windows-isolation.nix
-    ./gpu-llama.nix
+    ./agents-win-win-ai-lab.nix
+    ./windows-isolation-win-win-ai-lab.nix
+    ./gpu-llama-win-ai-lab.nix
   ];
 
   wsl.enable = true;
