@@ -43,6 +43,7 @@
     <nixos-wsl/modules>
     ./windows-isolation.nix
     ./agents.nix
+    ./agents-win-ai-lab.nix
     ./autobuild.nix
     ./gpu-llama.nix
   ];
