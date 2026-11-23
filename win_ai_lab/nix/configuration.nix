@@ -41,10 +41,11 @@
 {
   imports = [
     <nixos-wsl/modules>
-    ./windows-isolation.nix
+    ./core.nix
+    ./autobuild.nix
     ./agents.nix
     ./agents-win-ai-lab.nix
-    ./autobuild.nix
+    ./windows-isolation.nix
     ./gpu-llama.nix
   ];
 
