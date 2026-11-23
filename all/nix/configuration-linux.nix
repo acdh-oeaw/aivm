@@ -35,7 +35,8 @@
     };
   };
 
-  system.stateVersion = "26.05";
+  system.stateVersion = "26.05"; # Did you read the comment?
+
   networking.hostName = lib.mkForce "dev-vm";
 
   systemd.services.apply-additions = config.autobuild.common // {
