@@ -8,7 +8,7 @@
   agents.instructions = ''
     # Environment
     - You are running inside a disposable NixOS VM (Incus), as root.
-    - Permanent packages go into /mnt/share/additions.nix. After adding to it, run `nixos-rebuild
+    - Permanent packages go into /mnt/aivm/additions.nix. After adding to it, run `nixos-rebuild
       switch` yourself.
     - Binaries live in /run/current-system/sw/bin; /usr/bin is mostly empty.
     - /mnt/aivm/ is a folder shared from the host. Files there are the user's real files;
