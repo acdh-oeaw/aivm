@@ -32,6 +32,8 @@ else
   incus copy $BASE_VM "$VM_ID"
 fi
 
+incus config set "$VM_ID" environment.CLAUDE_CODE_OAUTH_TOKEN="$CLAUDE_CODE_OAUTH_TOKEN"
+incus config set "$VM_ID" environment.DHINFRA_API_KEY="$DHINFRA_API_KEY"
 incus config device add "$VM_ID" share disk source=$(pwd) path=/mnt/aivm/ 2> /dev/null
 incus config device set "$VM_ID" share source=$(pwd)
 STATUS=$(incus info "$VM_ID" | grep 'Status: ')
