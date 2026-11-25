@@ -16,12 +16,8 @@
 # and can be deleted manually as root.
 #
 # The Windows path of the aivm folder is read from /etc/nixos/aivm-path (one line,
-# e.g. C:\Users\<you>\aivm), which build.ps1 writes. Without that file the rebuild
-# fails.
-#
-# agent's home (/home/agent) is a symlink to /mnt/aivm, so it survives VM rebuilds.
-# /mnt/aivm is therefore required at boot: if it cannot be mounted (e.g. the Windows
-# folder is gone), systemd goes into emergency mode.
+# e.g. C:\Users\<you>\aivm), which setup.ps1 writes. Without that file /mnt/aivm is
+# not mounted and the rebuild prints a warning.
 #
 # CHECKS
 #   as agent:
@@ -40,9 +36,6 @@
 #   as root:
 #     ls /win/c /win/d
 #     findmnt /mnt/d; findmnt /mnt/aivm
-#     readlink /home/agent                      -> /mnt/aivm
-#     systemctl show -p RequiredBy -p Before mnt-aivm.mount
-#                                               -> both list local-fs.target
 #     systemctl status nftables
 #     nft list ruleset
 
@@ -59,9 +52,9 @@ let
   # Mount options for the folders agent may use: owned by agent, nobody else
   # (except root) has access. "metadata" is left out on purpose (see /win below),
   # so chmod/chown on these mounts have no effect.
-  agentDrvfs = [ "uid=${toString uid}" "gid=${toString gid}" "umask=077" ];
+  agentDrvfs = [ "uid=${toString uid}" "gid=${toString gid}" "umask=077" "nofail" ];
 
-  # Written by build.ps1 through a PowerShell pipe, which adds a UTF-8 BOM and CRLF:
+  # Written by setup.ps1 through a PowerShell pipe, which adds a UTF-8 BOM and CRLF:
   # strip both.
   aivmPathFile = ./aivm-path;
   bom = builtins.fromJSON ''"﻿"'';
@@ -82,11 +75,6 @@ in
     # NixOS-WSL puts the default user into "wheel"; remove all extra groups.
     # Do not add root-equivalent groups here (wheel, docker, libvirtd, lxd).
     extraGroups = lib.mkForce [ ];
-
-    # The home is a symlink to /mnt/aivm (see below). The activation script that
-    # creates homes runs before systemd, so before /mnt/aivm is mounted: keep it
-    # away from the home, or it fails on the dangling symlink.
-    createHome = false;
   };
 
   # No privilege escalation tools
@@ -144,43 +132,26 @@ in
   # Windows folders for agent (read + write): /mnt/d and /mnt/aivm
   ##########################################################################
   # Separate drvfs mounts (not bind mounts of /win/...), since drvfs fixes the
-  # owner per mount: here agent, under /win root. Mounted by systemd at boot.
-  #
-  # /mnt/aivm holds agent's home and has to be there before everything else. Without
-  # "nofail", local-fs.target requires it and waits for it; regular services, tmpfiles
-  # and user sessions all start after local-fs.target. If the mount fails, systemd
-  # goes into emergency mode instead of starting them.
-  # /mnt/d is optional: "nofail" keeps the boot going if D: is missing.
-  #
+  # owner per mount: here agent, under /win root. Mounted by systemd at boot;
+  # "nofail" keeps the boot going if D: or the folder is missing.
   # Everything agent writes here is a real Windows file: Windows (and you) may
   # open or run it later, so treat it as untrusted.
   fileSystems = {
     "/mnt/d" = {
       device = "D:";
       fsType = "drvfs";
-      options = agentDrvfs ++ [ "nofail" ];
+      options = agentDrvfs;
     };
   } // lib.optionalAttrs (aivmPath != null) {
     "/mnt/aivm" = {
       device = aivmPath;
       fsType = "drvfs";
-      # Before the other drvfs mount too; see above for everything else.
-      options = agentDrvfs ++ [ "x-systemd.before=mnt-d.mount" ];
+      options = agentDrvfs;
     };
   };
 
-  assertions = [
-    {
-      assertion = aivmPath != null;
-      message = "windows-isolation: /etc/nixos/aivm-path is missing, /mnt/aivm (agent's home) cannot be mounted (run build.ps1 or create it with the Windows path, e.g. C:\\Users\\<you>\\aivm).";
-    }
-  ];
-
-  # agent's home -> /mnt/aivm. "L" (not "L+"): an existing /home/agent directory is
-  # left alone, never deleted. tmpfiles runs after local-fs.target (see above).
-  systemd.tmpfiles.settings."05-agent-home" = {
-    "/home/${user}".L.argument = "/mnt/aivm";
-  };
+  warnings = lib.optional (aivmPath == null)
+    "windows-isolation.nix: /etc/nixos/aivm-path is missing, /mnt/aivm is not mounted (run setup.ps1 or create it with the Windows path, e.g. C:\\Users\\<you>\\aivm).";
 
   # WSLg (Linux GUI apps on the Windows desktop, shared clipboard, audio):
   # WSLg lives under the automount root (/win/wslg), which only root can enter.

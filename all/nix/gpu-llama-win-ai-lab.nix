@@ -115,4 +115,17 @@ in
       RestartSec = 5;
     };
   };
+
+  agents.extraOpencodeProviders.llamacpp = {
+    npm = "@ai-sdk/openai-compatible";
+    name = "llama-server (local)";
+    options.baseURL = "http://127.0.0.1:8080/v1"; # gpu-llama.nix: port
+    models."qwen3.8-27b" = { # gpu-llama.nix: alias
+      name = "Qwen3.8 27B (local)";
+      limit = {
+        context = 65536; # gpu-llama.nix: context
+        output = 8192;
+      };
+    };
+  };
 }
