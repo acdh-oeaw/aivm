@@ -1,6 +1,6 @@
 #!/bin/bash
 
-BASE_VM="nixos"
+BASE_VM="aivm"
 
 incus stop "$BASE_VM" 2> /dev/null
 incus delete "$BASE_VM" 2> /dev/null
@@ -16,8 +16,10 @@ echo "Starting and configuring VM"
 incus start "$BASE_VM"
 until incus exec "$BASE_VM" -- bash -lc 'systemctl is-active --quiet dbus.service' 2>/dev/null; do sleep 1; done
 incus exec "$BASE_VM" -- timedatectl set-timezone "$(timedatectl show -p Timezone --value)"
-incus file pull "$BASE_VM"/etc/nixos/configuration.nix ../original/configuration_incus.nix
-incus file push nix/* "$BASE_VM"/etc/nixos/
+incus file pull "$BASE_VM"/etc/nixos/configuration.nix ../../nix/original/configuration_incus.nix
+incus file push ../../nix/linux/* "$BASE_VM"/etc/nixos/
 incus exec "$BASE_VM" -- bash -lc 'nixos-rebuild switch'
 incus stop "$BASE_VM"
+
+echo "VM built. You might want to set environment variables anew."
 
