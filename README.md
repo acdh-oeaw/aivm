@@ -92,7 +92,7 @@ incus delete aivm
 
 # windows (no gpu or local inference)
 
-enable WSL
+enable WSL: https://learn.microsoft.com/en-us/windows/wsl/install
 
 ## how to load a pre-built VM \#TODO
 
