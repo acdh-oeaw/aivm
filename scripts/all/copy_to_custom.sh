@@ -27,16 +27,12 @@ cp ../../nix/all/user-separation.nix ../../nix/win_ai_lab/
 cp ../../nix/all/configuration-base-win-win-ai-lab.nix ../../nix/win/
 cp ../../nix/all/configuration-base-win-win-ai-lab.nix ../../nix/win_ai_lab/
 
-cp ../../nix/all/agents-win-win-ai-lab.nix ../../nix/win/
-cp ../../nix/all/agents-win-win-ai-lab.nix ../../nix/win_ai_lab/
-
 cp ../../nix/all/windows-isolation-win-win-ai-lab.nix ../../nix/win/
 cp ../../nix/all/windows-isolation-win-win-ai-lab.nix ../../nix/win_ai_lab/
 
 # -- linux -----------------------------------------------------------------------------------------
 
 cp ../../nix/all/configuration-linux.nix ../../nix/linux/configuration.nix
-cp ../../nix/all/agents-linux.nix ../../nix/linux/
 cp ../../nix/all/linux-isolation.nix ../../nix/linux/
 
 # -- win -------------------------------------------------------------------------------------------
