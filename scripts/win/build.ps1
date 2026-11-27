@@ -103,13 +103,8 @@ wsl.exe -d $distroName -u root -- nix-channel --update
 if ($LASTEXITCODE -ne 0) { throw "nix-channel --update failed (exit code $LASTEXITCODE)" }
 
 # Build the new configuration and make it the boot default.
-# The CUDA cache is passed on the command line: the nix.settings in
-# gpu-llama-win-ai-lab.nix only take effect after this build. Without it,
-# llama.cpp (CUDA) is compiled locally.
 Write-Host "Running nixos-rebuild boot ..."
-wsl.exe -d $distroName -u root -- nixos-rebuild boot `
-    --option extra-substituters https://cache.nixos-cuda.org `
-    --option extra-trusted-public-keys 'cache.nixos-cuda.org:74DUi4Ye579gUqzH4ziL9IyiJBlDpMRn9MBN8oNan9M='
+wsl.exe -d $distroName -u root -- nixos-rebuild boot
 if ($LASTEXITCODE -ne 0) { throw "nixos-rebuild failed (exit code $LASTEXITCODE)" }
 
 # Two restarts are needed. WSL reads /etc/wsl.conf (default user, automount root
