@@ -63,9 +63,9 @@ if ($LASTEXITCODE -ne 0) { throw "wsl --install failed (exit code $LASTEXITCODE)
 
 # set up nixos
 
-# Source folder: nix\win_ai_lab in the repo, two levels up from this script,
+# Source folder: nix\win in the repo, two levels up from this script,
 # so it works from any current directory
-$srcDir = Join-Path $PSScriptRoot '..\..\nix\win_ai_lab'
+$srcDir = Join-Path $PSScriptRoot '..\..\nix\win'
 if (-not (Test-Path -LiteralPath $srcDir -PathType Container)) {
     throw "Source folder not found: $srcDir"
 }
