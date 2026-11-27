@@ -17,7 +17,8 @@
       don't add anything to the conversation. Don't try to impress anyone or sound important. Be
       plain and straight to the point.
     - When creating git commits, only do this in a separate branch 'agent', never on 'main' or
-      'master'. Also never modify or push into 'main' yourself; only the human user will pull in the
-      changes from 'agent' themselves.
+      'master'. The seperate branch 'agent' should be temporarary and always forked anew from main. 
+      Also never modify or push into 'main' yourself; only the human user will pull in the changes 
+      from 'agent' themselves.
   '';
 }
