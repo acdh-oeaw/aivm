@@ -28,8 +28,9 @@ cd aivm
 # integrate authentication tokens with environment variables
 
 If you build yourself, and have authentication tokens that you want to integrate into the VM, either
-set and export them as environment variables (e.g. `export DHINFRA_API_KEY`) or create a env file at
-`scripts/.env` (loaded by the build script) with content like this:
+set and export them as environment variables (e.g. on linux `export DHINFRA_API_KEY`, on windows
+`$env:DHINFRA_API_KEY = <INSERT_TOKEN_HERE>`) or create a env file at `scripts/.env` (loaded by the
+build script) with content like this:
 ```
 CLAUDE_CODE_OAUTH_TOKEN=<INSERT_TOKEN_HERE>
 DHINFRA_API_KEY=<INSERT_TOKEN_HERE>
