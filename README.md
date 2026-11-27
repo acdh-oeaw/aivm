@@ -1,7 +1,7 @@
 
 # AIVM 
 
-**\*prototype\***
+**\*work in progress\***
 
 ```
 git clone https://github.com/acdh-oeaw/aivm.git
@@ -27,16 +27,17 @@ cd aivm
 
 # integrate authentication tokens with environment variables
 
-If you build yourself, and have tokens that you want to integrate into the VM, either set and export
-them as environment variables (e.g. `export DHINFRA_API_KEY`) or create a env file at `scripts/.env`
-(loaded by the build script) with content like this:
+If you build yourself, and have authentication tokens that you want to integrate into the VM, either
+set and export them as environment variables (e.g. `export DHINFRA_API_KEY`) or create a env file at
+`scripts/.env` (loaded by the build script) with content like this:
 ```
 CLAUDE_CODE_OAUTH_TOKEN=<INSERT_TOKEN_HERE>
 DHINFRA_API_KEY=<INSERT_TOKEN_HERE>
 ```
-**Don't save credentials in a different file and commit them!**
+**Don't save credentials in a different file and don't commit them at all cost!**
 
-Alternatively, you can add a var into a pre-existing VM by entering it and running for example:
+Alternatively, you can add a var into a pre-existing VM by entering the VM (not host!) and running
+for example:
 ```
 echo 'export DHINFRA_API_KEY=<INSERT_TOKEN_HERE>' >> ~/.bashrc
 ```
@@ -88,7 +89,9 @@ To delete a VM, do
 incus delete aivm
 ```
 
-# windows (no gpu / local inference)
+# windows (no gpu or local inference)
+
+enable WSL
 
 ## how to load a pre-built VM \#TODO
 
@@ -109,6 +112,7 @@ verify that you see the VM 'aivm'
 wsl --list
 ```
 
+start and enter
 ```
 wsl -d aivm
 ```
@@ -123,9 +127,7 @@ To delete a VM, do
 wsl --unregister aivm
 ```
 
-No need to shut down the VM usuall
-
-# windows (gpu / local inference, foremost AI lab PCs) \#TODO
+# windows (gpu or local inference, foremost AI lab PCs) \#TODO
 
 ## how to load a pre-built VM
 
