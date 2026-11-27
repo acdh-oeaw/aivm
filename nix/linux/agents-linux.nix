@@ -1,15 +1,17 @@
 { pkgs, ... }:
 
 {
-  agents.user = "root";
+  agents.user = "agent";
 
   agents.opencodePackage = pkgs.opencode;
 
   agents.instructions = ''
     # Environment
-    - You are running inside a disposable NixOS VM (Incus), as root.
-    - Permanent packages go into /mnt/aivm/additions.nix. After adding to it, run `nixos-rebuild
-      switch` yourself.
+    - You are running inside a disposable NixOS VM (Incus), as an unprivileged user (no sudo/root).
+    - For packages you need only for the current session, use `nix-shell -p <package>` or
+      `nix shell nixpkgs#<package>`; this does not persist across VM restarts. There is no way for
+      you to make a package or config change permanent yourself (that needs root, which you don't
+      have): ask the human to add it to the repo's nix config instead.
     - Binaries live in /run/current-system/sw/bin; /usr/bin is mostly empty.
     - /mnt/aivm/ is a folder shared from the host. Files there are the user's real files;
       everything else in the VM can be freely changed or deleted.

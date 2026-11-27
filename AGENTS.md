@@ -13,11 +13,12 @@ whichever directory `scripts/linux/aivm.sh` is launched from on the Linux varian
 
 Three target environments, each a NixOS system:
 
-- **`linux`** — Incus VM on a Linux host. The agent runs as `root`. Isolation rests on the
-  hypervisor boundary, so no further restrictions are applied inside the VM.
+- **`linux`** — Incus VM on a Linux host. The agent runs as the unprivileged user `agent`
+  (root reachable via `incus exec --env AIVM_ROOT_SHELL=1`); beyond that, isolation rests
+  on the hypervisor boundary, so no mount/network restrictions are applied inside the VM.
 - **`win`** — NixOS-WSL on a Windows host. The agent runs as the unprivileged user
-  `agent`. WSL shares a kernel with Windows and provides interop, so every boundary has
-  to be established explicitly in the configuration.
+  `agent`. WSL shares a kernel with Windows and provides interop, so every other boundary
+  has to be established explicitly in the configuration.
 - **`win_ai_lab`** — `win` plus NVIDIA GPU passthrough (using the Windows driver) and a
   CUDA llama.cpp server, exposed to OpenCode as a local model provider.
 
@@ -55,14 +56,21 @@ every installed agent. The per-variant `agents-*.nix` files supply only what dif
 Adding a provider or an agent setting means extending that interface, not editing three
 copies.
 
-**The VM rebuilds itself.** `autobuild.nix` runs `nixos-rebuild switch` on every boot. On
-`linux`, the system additionally imports `/mnt/aivm/additions.nix` when that file exists,
-so an agent makes a package change permanent by writing to the shared folder instead of
-modifying the VM's own configuration.
+**The VM rebuilds itself.** `autobuild.nix` runs `nixos-rebuild switch` on every boot, from
+`/etc/nixos` only. `linux` used to additionally import `/mnt/aivm/additions.nix` when that
+file existed, so an agent could make a package change permanent by writing to the shared
+folder; removed, since agent can write there and additions.nix is applied as root, that was
+a way back to root on the next restart, undoing user-separation.nix entirely. Nothing
+agent-writable is auto-applied on any variant now: a permanent change means editing this
+repo's nix/all/ as the human.
 
-**Isolation is variant-specific and security-relevant.** On `win`/`win_ai_lab`,
-`windows-isolation-win-win-ai-lab.nix` restricts the agent's access to Windows and the
-LAN: unprivileged user, interop disabled, Windows drives root-only, nftables rules, DNS
+**Agent vs root is shared; everything else is variant-specific and security-relevant.**
+`nix/all/user-separation.nix` makes `agent` an unprivileged user with no way to root (no
+sudo/doas/su, no wheel, no docker group) on every variant; `linux-isolation.nix` and
+`windows-isolation-win-win-ai-lab.nix` import it and add how root stays reachable despite
+that, variant-specific since Incus and WSL have no common mechanism for it. On
+`win`/`win_ai_lab`, `windows-isolation-win-win-ai-lab.nix` additionally restricts access to
+Windows and the LAN: interop disabled, Windows drives root-only, nftables rules, DNS
 pinned. Its header documents the reasoning, the manual verification steps, and the gaps it
 does not close. Read it before modifying it; several settings appear redundant but are not.
 

@@ -2,7 +2,7 @@
 # your system.  Help is available in the configuration.nix(5) man page
 # and in the NixOS manual (accessible by running ‘nixos-help’).
 
-{ modulesPath, config, lib, ... }:
+{ modulesPath, lib, ... }:
 
 {
   imports = [
@@ -14,7 +14,7 @@
     ./autobuild.nix
     ./agents.nix
     ./agents-linux.nix
-    (if builtins.pathExists /mnt/aivm/additions.nix then /mnt/aivm/additions.nix else { })
+    ./linux-isolation.nix
   ];
 
   networking = {
@@ -38,11 +38,4 @@
   system.stateVersion = "26.05"; # Did you read the comment?
 
   networking.hostName = lib.mkForce "dev-vm";
-
-  systemd.services.apply-additions = config.autobuild.common // {
-    description = "Rebuild NixOS with /mnt/aivm/additions.nix";
-    wantedBy = [ "mnt-aivm.mount" ];
-    after = [ "mnt-aivm.mount" "network-online.target" "rebuild-on-boot.service" ];
-    unitConfig.ConditionPathExists = "/mnt/aivm/additions.nix";
-  };
 }

@@ -1,4 +1,6 @@
-# Separation of the VM from Windows and the local network, and of "agent" from root.
+# Separation of the VM from Windows and the local network. "agent" vs root itself
+# is user-separation.nix, shared with every variant; this file is what's specific
+# to WSL on top of it.
 #
 #   agent: regular user without any way to root (no sudo/doas/su, no wheel).
 #          Windows access only to D: (/mnt/d) and %UserProfile%\aivm (/mnt/aivm),
@@ -43,11 +45,8 @@
 { config, lib, ... }:
 
 let
-  user = "agent";
-  # Fixed uid: used by the firewall rules (checked at build time, where user names
-  # don't exist) and the drive mounts. Must match the existing user: check with
-  # `id -u agent` before changing.
-  uid = 1000;
+  user = config.userSeparation.user;
+  uid = config.userSeparation.uid;
   gid = config.users.groups.users.gid;   # agent's primary group "users" (100)
 
   # Mount options for the folders agent may use: owned by agent, nobody else
@@ -65,43 +64,14 @@ let
     else null;
 in
 {
+  imports = [ ./user-separation.nix ];
+
   ##########################################################################
   # Users: agent without root rights, root only via `wsl -u root`
   ##########################################################################
+  # NixOS-WSL puts the default user into "wheel"; user-separation.nix already
+  # forces agent's extraGroups to [ ], overriding that.
   wsl.defaultUser = user;
-
-  users.users.${user} = {
-    inherit uid;
-
-    # NixOS-WSL puts the default user into "wheel"; remove all extra groups.
-    # Do not add root-equivalent groups here (wheel, docker, libvirtd, lxd).
-    extraGroups = lib.mkForce [ ];
-  };
-
-  # No privilege escalation tools
-  security.sudo.enable = false;
-  security.sudo-rs.enable = false;
-  security.doas.enable = false;
-  security.pam.services.su.requireWheel = true;
-
-  # Root has no usable password; WSL logs in as root without one (`wsl -u root`).
-  users.users.root.hashedPassword = "!";
-
-  # Trusted Nix users are effectively root.
-  nix.settings.trusted-users = [ "root" ];
-
-  ##########################################################################
-  # Docker: rootless for agent
-  ##########################################################################
-  # agent is not in the "docker" group (root-equivalent, see above), so it
-  # cannot reach core.nix's rootful daemon. Give it a rootless one instead,
-  # running as agent's own systemd user service against its auto-assigned
-  # subordinate uid/gid range rather than the "docker" group or a root daemon.
-  virtualisation.docker.enable = lib.mkForce false;
-  virtualisation.docker.rootless = {
-    enable = true;
-    setSocketVariable = true;
-  };
 
   ##########################################################################
   # Windows interop: off for everyone
