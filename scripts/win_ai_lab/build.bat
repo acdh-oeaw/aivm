@@ -2,6 +2,19 @@
 setlocal
 chcp 65001 >nul
 
+:: Authentication tokens: loaded from scripts/.env (same file scripts/linux/build.sh
+:: reads), forwarded into the VM near the end. A missing file or var just ends up
+:: empty, same as the linux script.
+set "CLAUDE_CODE_OAUTH_TOKEN="
+set "DHINFRA_API_KEY="
+set "ENVFILE=%~dp0..\.env"
+if exist "%ENVFILE%" (
+    for /f "usebackq eol=# tokens=1,* delims==" %%A in ("%ENVFILE%") do (
+        if "%%A"=="CLAUDE_CODE_OAUTH_TOKEN" set "CLAUDE_CODE_OAUTH_TOKEN=%%B"
+        if "%%A"=="DHINFRA_API_KEY" set "DHINFRA_API_KEY=%%B"
+    )
+)
+
 :: download
 
 set "URL=https://github.com/nix-community/NixOS-WSL/releases/download/2605.7.2/nixos.wsl"
@@ -132,6 +145,21 @@ if errorlevel 1 (
 
 echo Restarting with the new wsl.conf (restart 2/2) ...
 wsl.exe --shutdown
+
+:: incus has a per-instance environment store that `incus exec` inherits into every
+:: process (that's what scripts/linux/build.sh uses); WSL has no equivalent, so this
+:: appends to agent's shell init instead, same as the manual method documented in
+:: README.md. sed strips the CR that `echo` below adds, so .bashrc stays LF-only.
+echo Writing authentication tokens into the VM ...
+(
+    echo export CLAUDE_CODE_OAUTH_TOKEN=%CLAUDE_CODE_OAUTH_TOKEN%
+    echo export DHINFRA_API_KEY=%DHINFRA_API_KEY%
+) | wsl.exe -d %DISTRONAME% -u agent -- sh -c "sed 's/\r$//' >> ~/.bashrc"
+if errorlevel 1 (
+    echo ERROR: writing authentication tokens failed.
+    exit /b 1
+)
+
 echo Done. Start it with: wsl -d %DISTRONAME%
 
 endlocal
