@@ -49,12 +49,16 @@ part of the same change. Edits made in them directly are overwritten on the next
 
 ## Design
 
-**Agent configuration is a Nix module.** `nix/all/agents.nix` declares an `options.agents`
-interface — which user the agents run as, their instructions, which OpenCode package,
-extra model providers — and renders one instructions string into the config locations of
-every installed agent. The per-variant `agents-*.nix` files supply only what differs.
-Adding a provider or an agent setting means extending that interface, not editing three
-copies.
+**Agent configuration is a single Nix module, fully shared.** `nix/all/agents.nix` declares
+an `options.agents` interface — instructions, which OpenCode package, extra model
+providers — and renders one instructions string into the config locations of every
+installed agent. There used to be per-variant `agents-*.nix` files on top of it; now that
+every variant has the same unprivileged `agent` user (see below), nothing in it needs to
+differ per variant, so those are gone. The one real per-platform difference that remains —
+OpenCode's nixos-26.05 build segfaults at startup under WSL — is handled inside agents.nix
+itself: it picks nixos-unstable's build automatically when that channel happens to be
+registered (which only `win`/`win_ai_lab`'s build scripts do), rather than branching per
+variant.
 
 **The VM rebuilds itself.** `autobuild.nix` runs `nixos-rebuild switch` on every boot, from
 `/etc/nixos` only. `linux` used to additionally import `/mnt/aivm/additions.nix` when that

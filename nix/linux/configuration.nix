@@ -13,7 +13,6 @@
     ./core.nix
     ./autobuild.nix
     ./agents.nix
-    ./agents-linux.nix
     ./linux-isolation.nix
   ];
 

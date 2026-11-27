@@ -8,15 +8,17 @@
 #                                     /mnt/aivm for agent, network rules
 #   gpu-llama-win-ai-lab.nix          win_ai_lab only: Windows GPU driver passthrough +
 #                                     llama.cpp (CUDA), llama-server user service, `oc`
-#   agents.nix                       coding agents, shared config (pi, OpenCode, Claude Code)
-#   agents-win-win-ai-lab.nix         coding agents, win/win_ai_lab-specific settings
+#   agents.nix                       coding agents (pi, OpenCode, Claude Code), shared by every
+#                                     variant; picks OpenCode from nixos-unstable automatically
+#                                     if that channel is registered (step 1 below), since the
+#                                     nixos-26.05 build segfaults at startup under WSL
 #   core.nix                          packages/settings shared across all platforms
 #   autobuild.nix                     `nixos-rebuild switch` at every boot
 #
 # FIRST-TIME SETUP ON A FRESH NixOS-WSL (default user is still "nixos" with sudo)
 #   1. Copy the files to /etc/nixos/
 #      (keep system.stateVersion at the value your fresh install had).
-#      Add the unstable channel (used for OpenCode, see agents-win-win-ai-lab.nix):
+#      Add the unstable channel (picked up by agents.nix for OpenCode, see above):
 #        sudo nix-channel --add https://channels.nixos.org/nixos-unstable nixos-unstable
 #        sudo nix-channel --update
 #   2. Build once (win_ai_lab only, CUDA cache passed on the command line):
@@ -45,7 +47,6 @@
     ./core.nix
     ./autobuild.nix
     ./agents.nix
-    ./agents-win-win-ai-lab.nix
     ./windows-isolation-win-win-ai-lab.nix
   ];
 
