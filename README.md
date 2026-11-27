@@ -38,9 +38,9 @@ DHINFRA_API_KEY=<INSERT_TOKEN_HERE>
 **Don't save credentials in a different file and don't commit them at all cost!**
 
 Alternatively, you can add a var into a pre-existing VM by entering the VM (not host!) and running
-for example:
+for example (as root; see "how to run" below for how to get a root shell):
 ```
-echo 'export DHINFRA_API_KEY=<INSERT_TOKEN_HERE>' >> ~/.bashrc
+echo 'export DHINFRA_API_KEY=<INSERT_TOKEN_HERE>' >> /etc/profile.local
 ```
 
 # linux
@@ -73,6 +73,11 @@ incus start aivm
 wait a few seonds (roughly 10-20)
 ```
 incus exec aivm -- bash
+```
+This lands you on `agent`, an unprivileged user. For a root shell instead (e.g. to edit
+`/etc/nixos` by hand), do
+```
+incus exec aivm --env AIVM_ROOT_SHELL=1 -- bash
 ```
 
 After leaving the VM, to shut down, do
@@ -116,6 +121,11 @@ wsl --list
 start and enter
 ```
 wsl -d aivm
+```
+This lands you on `agent`, an unprivileged user. For a root shell instead (e.g. to edit
+`/etc/nixos` by hand), do
+```
+wsl -d aivm -u root
 ```
 
 After leaving the VM, to shut down, do
