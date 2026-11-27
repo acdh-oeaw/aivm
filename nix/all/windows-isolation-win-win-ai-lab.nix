@@ -33,6 +33,7 @@
 #     curl -s http://127.0.0.1:8080/health      -> works (llama-server, if running)
 #     nix-shell -p wl-clipboard xclip --run 'wl-paste; xclip -o -selection clipboard'
 #                                               -> should fail (no clipboard access)
+#     docker run --rm hello-world                -> works (rootless)
 #   as root:
 #     ls /win/c /win/d
 #     findmnt /mnt/d; findmnt /mnt/aivm
@@ -88,6 +89,19 @@ in
 
   # Trusted Nix users are effectively root.
   nix.settings.trusted-users = [ "root" ];
+
+  ##########################################################################
+  # Docker: rootless for agent
+  ##########################################################################
+  # agent is not in the "docker" group (root-equivalent, see above), so it
+  # cannot reach core.nix's rootful daemon. Give it a rootless one instead,
+  # running as agent's own systemd user service against its auto-assigned
+  # subordinate uid/gid range rather than the "docker" group or a root daemon.
+  virtualisation.docker.enable = lib.mkForce false;
+  virtualisation.docker.rootless = {
+    enable = true;
+    setSocketVariable = true;
+  };
 
   ##########################################################################
   # Windows interop: off for everyone
