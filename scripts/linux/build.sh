@@ -1,6 +1,6 @@
 #!/bin/bash
 
-source .env
+source ../.env
 BASE_VM="aivm"
 
 incus stop "$BASE_VM" 2> /dev/null
@@ -17,6 +17,8 @@ echo "Starting and configuring VM"
 incus start "$BASE_VM"
 until incus exec "$BASE_VM" -- bash -lc 'systemctl is-active --quiet dbus.service' 2>/dev/null; do sleep 1; done
 incus exec "$BASE_VM" -- timedatectl set-timezone "$(timedatectl show -p Timezone --value)"
+mkdir ~/aivm
+incus config device add "$BASE_VM" share disk source=~/aivm path=/mnt/aivm/ 2> /dev/null
 incus config set "$BASE_VM" environment.CLAUDE_CODE_OAUTH_TOKEN="$CLAUDE_CODE_OAUTH_TOKEN"
 incus config set "$BASE_VM" environment.DHINFRA_API_KEY="$DHINFRA_API_KEY"
 incus file pull "$BASE_VM"/etc/nixos/configuration.nix ../../nix/original/configuration_incus.nix
