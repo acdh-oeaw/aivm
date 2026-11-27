@@ -71,7 +71,7 @@ sequence, see the header of `nix/all/configuration-base-win-win-ai-lab.nix`.
 
 ## Conventions
 
-- **Line endings.** `.gitattributes` pins `*.nix` and `*.sh` to LF and `*.ps1` to CRLF. A
+- **Line endings.** `.gitattributes` pins `*.nix` and `*.sh` to LF and `*.bat` to CRLF. A
   stray CR inside a Nix `''` string ends up in a generated shell script and breaks the
   build, which is why the Windows build script strips CRs from `*.nix`. Keep each file's
   endings uniform when editing.

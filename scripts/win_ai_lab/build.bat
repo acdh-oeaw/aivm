@@ -1,0 +1,137 @@
+@echo off
+setlocal
+chcp 65001 >nul
+
+:: download
+
+set "URL=https://github.com/nix-community/NixOS-WSL/releases/download/2605.7.2/nixos.wsl"
+set "DIR=%TEMP%\nixos-wsl"
+set "FILE=%DIR%\nixos.wsl"
+set "PARTFILE=%FILE%.part"
+
+if exist "%FILE%" (
+    echo Already present: %FILE%
+) else (
+    if not exist "%DIR%" mkdir "%DIR%"
+    echo Downloading %URL% ...
+    curl.exe -L --fail -o "%PARTFILE%" "%URL%"
+    if errorlevel 1 (
+        del /q "%PARTFILE%" 2>nul
+        echo ERROR: download failed.
+        exit /b 1
+    )
+    move /y "%PARTFILE%" "%FILE%" >nul
+    echo Saved to %FILE%
+)
+
+
+:: install wsl instance
+
+set "DISTRONAME=aivm"
+set "DISTRODIR=%LOCALAPPDATA%\wsl\%DISTRONAME%"
+
+:: Unregister unconditionally; harmless (and silent) if it is not installed yet.
+echo Removing existing WSL distribution '%DISTRONAME%' if present ...
+wsl.exe --unregister %DISTRONAME% >nul 2>&1
+
+:: Remove leftovers, e.g. a disk image from an aborted earlier run
+if exist "%DISTRODIR%" rmdir /s /q "%DISTRODIR%"
+mkdir "%DISTRODIR%"
+
+echo Installing '%DISTRONAME%' from %FILE% ...
+wsl.exe --install --from-file "%FILE%" --name %DISTRONAME% --location "%DISTRODIR%" --no-launch
+if errorlevel 1 (
+    echo ERROR: wsl --install failed.
+    exit /b 1
+)
+
+
+:: set up nixos
+
+:: Source folder: nix\win_ai_lab in the repo, two levels up from this script,
+:: so it works from any current directory
+set "SRCDIR=%~dp0..\..\nix\win_ai_lab"
+if not exist "%SRCDIR%" (
+    echo ERROR: Source folder not found: %SRCDIR%
+    exit /b 1
+)
+:: Resolve the ..\.. ; `wsl --cd` needs a plain absolute Windows path
+for %%I in ("%SRCDIR%") do set "SRCDIR=%%~fI"
+
+:: Copy the folder contents into /etc/nixos, overwriting existing files
+echo Copying %SRCDIR% to /etc/nixos/ in '%DISTRONAME%' ...
+wsl.exe -d %DISTRONAME% -u root --cd "%SRCDIR%" -- cp -r ./. /etc/nixos/
+if errorlevel 1 (
+    echo ERROR: copy failed.
+    exit /b 1
+)
+
+:: Windows editors may save the files with CRLF line endings. Inside '' strings the
+:: CR ends up in generated shell scripts (e.g. "fi\r"), which then fail to build.
+:: --exec runs the command without a shell (so the arguments arrive unchanged) and
+:: without NixOS' PATH, hence the absolute paths.
+set "SW=/run/current-system/sw/bin"
+wsl.exe -d %DISTRONAME% -u root --exec "%SW%/find" /etc/nixos -name "*.nix" -exec "%SW%/sed" -i "s/\r$//" "{}" "+"
+if errorlevel 1 (
+    echo ERROR: converting line endings failed.
+    exit /b 1
+)
+
+:: Windows folder shared read/write with the user "agent" (mounted at /mnt/aivm).
+:: windows-isolation-win-win-ai-lab.nix reads its Windows path from /etc/nixos/aivm-path.
+:: chcp 65001 above makes this a plain UTF-8 write, no BOM, keeping non-ASCII names intact.
+set "AIVMDIR=%USERPROFILE%\aivm"
+if not exist "%AIVMDIR%" mkdir "%AIVMDIR%"
+echo Writing /etc/nixos/aivm-path (%AIVMDIR%) ...
+echo %AIVMDIR%| wsl.exe -d %DISTRONAME% -u root -- tee /etc/nixos/aivm-path >nul
+if errorlevel 1 (
+    echo ERROR: writing aivm-path failed.
+    exit /b 1
+)
+
+:: nixos-unstable channel: agents-win-win-ai-lab.nix takes OpenCode from it
+:: (the 26.05 one segfaults).
+echo Adding the nixos-unstable channel ...
+wsl.exe -d %DISTRONAME% -u root -- nix-channel --add https://channels.nixos.org/nixos-unstable nixos-unstable
+if errorlevel 1 (
+    echo ERROR: nix-channel --add failed.
+    exit /b 1
+)
+wsl.exe -d %DISTRONAME% -u root -- nix-channel --update
+if errorlevel 1 (
+    echo ERROR: nix-channel --update failed.
+    exit /b 1
+)
+
+:: Build the new configuration and make it the boot default.
+:: The CUDA cache is passed on the command line: the nix.settings in
+:: gpu-llama-win-ai-lab.nix only take effect after this build. Without it,
+:: llama.cpp (CUDA) is compiled locally.
+echo Running nixos-rebuild boot ...
+wsl.exe -d %DISTRONAME% -u root -- nixos-rebuild boot ^
+    --option extra-substituters https://cache.nixos-cuda.org ^
+    --option extra-trusted-public-keys "cache.nixos-cuda.org:74DUi4Ye579gUqzH4ziL9IyiJBlDpMRn9MBN8oNan9M="
+if errorlevel 1 (
+    echo ERROR: nixos-rebuild failed.
+    exit /b 1
+)
+
+:: Two restarts are needed. WSL reads /etc/wsl.conf (default user, automount root
+:: /win, interop) when the instance starts, before NixOS activates. On the first
+:: start the new generation activates and writes the new wsl.conf, but this start
+:: still ran with the old one (drives under /mnt/c, ...). Only the second start
+:: runs fully with the new config. Use --shutdown, not --terminate (see
+:: configuration-base-win-win-ai-lab.nix); it stops all running WSL distros.
+echo Activating the new configuration (restart 1/2) ...
+wsl.exe --shutdown
+wsl.exe -d %DISTRONAME% -u root -- true
+if errorlevel 1 (
+    echo ERROR: first start failed.
+    exit /b 1
+)
+
+echo Restarting with the new wsl.conf (restart 2/2) ...
+wsl.exe --shutdown
+echo Done. Start it with: wsl -d %DISTRONAME%
+
+endlocal
