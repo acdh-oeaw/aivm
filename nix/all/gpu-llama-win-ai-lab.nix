@@ -28,7 +28,7 @@ let
   llamaCpp = pkgs.llama-cpp.override { cudaSupport = true; };
 
   # Server settings
-  # On D: (see windows-isolation.nix); loading over drvfs is slower than from the
+  # On D: (see windows-isolation-win-win-ai-lab.nix); loading over drvfs is slower than from the
   # VM's own disk. Use %h/... for a copy in agent's home instead (%h = home dir).
   modelPath = "/mnt/d/LMStudio/models/lmstudio-community/Qwen3.8-27B-GGUF/Qwen3.8-27B-Q4_K_M.gguf";
   alias = "qwen3.8-27b";
@@ -60,7 +60,7 @@ in
   # GPU
   ##########################################################################
   # CUDA binary cache (CUDA packages are not on cache.nixos.org).
-  # On the very first build, pass it via --option (see configuration.nix).
+  # On the very first build, pass it via --option (see configuration-base-win-win-ai-lab.nix).
   nix.settings = {
     substituters = [ "https://cache.nixos-cuda.org" ];
     trusted-public-keys = [
@@ -119,11 +119,11 @@ in
   agents.extraOpencodeProviders.llamacpp = {
     npm = "@ai-sdk/openai-compatible";
     name = "llama-server (local)";
-    options.baseURL = "http://127.0.0.1:8080/v1"; # gpu-llama.nix: port
-    models."qwen3.8-27b" = { # gpu-llama.nix: alias
+    options.baseURL = "http://127.0.0.1:8080/v1"; # gpu-llama-win-ai-lab.nix: port
+    models."qwen3.8-27b" = { # gpu-llama-win-ai-lab.nix: alias
       name = "Qwen3.8 27B (local)";
       limit = {
-        context = 65536; # gpu-llama.nix: context
+        context = 65536; # gpu-llama-win-ai-lab.nix: context
         output = 8192;
       };
     };

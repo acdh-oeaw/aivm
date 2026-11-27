@@ -63,11 +63,14 @@ if ($LASTEXITCODE -ne 0) { throw "wsl --install failed (exit code $LASTEXITCODE)
 
 # set up nixos
 
-# Source folder: .\nix next to the script, so it works from any current directory
-$srcDir = Join-Path $PSScriptRoot 'nix'
+# Source folder: nix\win_ai_lab in the repo, two levels up from this script,
+# so it works from any current directory
+$srcDir = Join-Path $PSScriptRoot '..\..\nix\win_ai_lab'
 if (-not (Test-Path -LiteralPath $srcDir -PathType Container)) {
     throw "Source folder not found: $srcDir"
 }
+# Resolve the ..\.. ; `wsl --cd` needs a plain absolute Windows path
+$srcDir = (Resolve-Path -LiteralPath $srcDir).Path
 
 # Copy the folder contents (including dotfiles) into /etc/nixos, overwriting existing files
 Write-Host "Copying $srcDir to /etc/nixos/ in '$distroName' ..."
@@ -83,7 +86,7 @@ wsl.exe -d $distroName -u root --exec "$sw/find" /etc/nixos -name '*.nix' -exec 
 if ($LASTEXITCODE -ne 0) { throw "Converting line endings failed (exit code $LASTEXITCODE)" }
 
 # Windows folder shared read/write with the user "agent" (mounted at /mnt/aivm).
-# windows-isolation.nix reads its Windows path from /etc/nixos/aivm-path.
+# windows-isolation-win-win-ai-lab.nix reads its Windows path from /etc/nixos/aivm-path.
 $aivmDir = Join-Path $env:USERPROFILE 'aivm'
 New-Item -ItemType Directory -Path $aivmDir -Force | Out-Null
 Write-Host "Writing /etc/nixos/aivm-path ($aivmDir) ..."
@@ -91,7 +94,8 @@ $OutputEncoding = New-Object System.Text.UTF8Encoding $false   # no BOM, keeps n
 $aivmDir | wsl.exe -d $distroName -u root -- tee /etc/nixos/aivm-path | Out-Null
 if ($LASTEXITCODE -ne 0) { throw "Writing aivm-path failed (exit code $LASTEXITCODE)" }
 
-# nixos-unstable channel: agents.nix takes OpenCode from it (the 26.05 one segfaults).
+# nixos-unstable channel: agents-win-win-ai-lab.nix takes OpenCode from it
+# (the 26.05 one segfaults).
 Write-Host "Adding the nixos-unstable channel ..."
 wsl.exe -d $distroName -u root -- nix-channel --add https://channels.nixos.org/nixos-unstable nixos-unstable
 if ($LASTEXITCODE -ne 0) { throw "nix-channel --add failed (exit code $LASTEXITCODE)" }
@@ -99,8 +103,9 @@ wsl.exe -d $distroName -u root -- nix-channel --update
 if ($LASTEXITCODE -ne 0) { throw "nix-channel --update failed (exit code $LASTEXITCODE)" }
 
 # Build the new configuration and make it the boot default.
-# The CUDA cache is passed on the command line: the nix.settings in gpu-llama.nix
-# only take effect after this build. Without it, llama.cpp (CUDA) is compiled locally.
+# The CUDA cache is passed on the command line: the nix.settings in
+# gpu-llama-win-ai-lab.nix only take effect after this build. Without it,
+# llama.cpp (CUDA) is compiled locally.
 Write-Host "Running nixos-rebuild boot ..."
 wsl.exe -d $distroName -u root -- nixos-rebuild boot `
     --option extra-substituters https://cache.nixos-cuda.org `
@@ -112,7 +117,7 @@ if ($LASTEXITCODE -ne 0) { throw "nixos-rebuild failed (exit code $LASTEXITCODE)
 # start the new generation activates and writes the new wsl.conf, but this start
 # still ran with the old one (drives under /mnt/c, ...). Only the second start
 # runs fully with the new config. Use --shutdown, not --terminate (see
-# configuration.nix); it stops all running WSL distros.
+# configuration-base-win-win-ai-lab.nix); it stops all running WSL distros.
 Write-Host "Activating the new configuration (restart 1/2) ..."
 wsl.exe --shutdown
 wsl.exe -d $distroName -u root -- true
