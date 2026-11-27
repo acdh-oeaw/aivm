@@ -16,7 +16,7 @@
 # and can be deleted manually as root.
 #
 # The Windows path of the aivm folder is read from /etc/nixos/aivm-path (one line,
-# e.g. C:\Users\<you>\aivm), which build.ps1 writes. Without that file /mnt/aivm is
+# e.g. C:\Users\<you>\aivm), which build.bat writes. Without that file /mnt/aivm is
 # not mounted and the rebuild prints a warning.
 #
 # CHECKS
@@ -55,8 +55,8 @@ let
   # so chmod/chown on these mounts have no effect.
   agentDrvfs = [ "uid=${toString uid}" "gid=${toString gid}" "umask=077" "nofail" ];
 
-  # Written by build.ps1 through a PowerShell pipe, which adds a UTF-8 BOM and CRLF:
-  # strip both.
+  # Defensive: strip a UTF-8 BOM and trailing whitespace/CRLF in case a future writer
+  # adds them (build.bat currently does not: it writes plain UTF-8 via `chcp 65001`).
   aivmPathFile = ./aivm-path;
   bom = builtins.fromJSON ''"﻿"'';
   aivmPath =
@@ -165,7 +165,7 @@ in
   };
 
   warnings = lib.optional (aivmPath == null)
-    "windows-isolation-win-win-ai-lab.nix: /etc/nixos/aivm-path is missing, /mnt/aivm is not mounted (run build.ps1 or create it with the Windows path, e.g. C:\\Users\\<you>\\aivm).";
+    "windows-isolation-win-win-ai-lab.nix: /etc/nixos/aivm-path is missing, /mnt/aivm is not mounted (run build.bat or create it with the Windows path, e.g. C:\\Users\\<you>\\aivm).";
 
   # WSLg (Linux GUI apps on the Windows desktop, shared clipboard, audio):
   # WSLg lives under the automount root (/win/wslg), which only root can enter.
