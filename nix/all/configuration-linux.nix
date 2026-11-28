@@ -1,7 +1,12 @@
+# Edit this configuration file to define what should be installed on
+# your system.  Help is available in the configuration.nix(5) man page
+# and in the NixOS manual (accessible by running ‘nixos-help’).
+
 { modulesPath, lib, ... }:
 
 {
   imports = [
+    # Include the default incus configuration.
     "${modulesPath}/virtualisation/incus-virtual-machine.nix"
     ./incus.nix
     ./core.nix
@@ -28,7 +33,7 @@
     };
   };
 
-  system.stateVersion = "26.05";
+  system.stateVersion = "26.05"; # Did you read the comment?
 
   networking.hostName = lib.mkForce "dev-vm";
 }
