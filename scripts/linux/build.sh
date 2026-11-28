@@ -23,7 +23,8 @@ incus config device add "$BASE_VM" share disk source=~/aivm path=/mnt/aivm/ 2> /
 source ../.env
 incus config set "$BASE_VM" environment.CLAUDE_CODE_OAUTH_TOKEN="$CLAUDE_CODE_OAUTH_TOKEN"
 incus config set "$BASE_VM" environment.DHINFRA_API_KEY="$DHINFRA_API_KEY"
-incus file pull "$BASE_VM"/etc/nixos/configuration.nix ../../nix/original/configuration_incus.nix
+incus file pull "$BASE_VM"/etc/nixos/configuration.nix ../../nix/original/
+incus file pull "$BASE_VM"/etc/nixos/incus.nix ../../nix/original/
 incus file push ../../nix/linux/* "$BASE_VM"/etc/nixos/
 incus exec "$BASE_VM" -- bash -lc 'nixos-rebuild switch'
 
