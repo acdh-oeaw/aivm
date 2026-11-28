@@ -28,17 +28,8 @@ incus file pull "$BASE_VM"/etc/nixos/incus.nix ../../nix/original/linux/
 incus file push ../../nix/linux/* "$BASE_VM"/etc/nixos/
 incus exec "$BASE_VM" -- bash -lc 'nixos-rebuild switch'
 
-echo "Copying the agent configuration into /home/agent"
-incus exec "$BASE_VM" -- rm -rf /root/configs
-incus file push -r -p ../../configs "$BASE_VM"/root/
-incus exec "$BASE_VM" -- bash -lc '
-  set -e
-  cp -a /root/configs/. /home/agent/
-  rm -rf /root/configs
-  find /home/agent -name .gitkeep -delete
-  chown -Rh agent:users /home/agent
-  chmod -R u+rwX,go-rwx /home/agent
-' || { echo "ERROR: copying the agent configuration failed; leaving the VM running." >&2; exit 1; }
+incus file push -r -p ../../configs "$BASE_VM"/tmp/
+incus exec "$BASE_VM" -- bash -lc 'rmdir /home/agent/ && mv /tmp/configs /home/agent'
 
 incus stop "$BASE_VM"
 
