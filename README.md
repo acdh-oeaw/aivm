@@ -11,6 +11,7 @@ cd aivm
 ## Table of Contents
 
 - [integrate authentication tokens with environment variables](#integrate-authentication-tokens-with-environment-variables)
+- [agent configuration](#agent-configuration)
 - [linux](#linux)
   - [how to load a pre-built VM #TODO](#how-to-load-a-pre-built-vm-todo)
   - [how to build yourself](#how-to-build-yourself)
@@ -42,6 +43,28 @@ for example (as root; see "how to run" below for how to get a root shell):
 ```
 echo 'export DHINFRA_API_KEY=<INSERT_TOKEN_HERE>' >> /etc/profile.local
 ```
+
+# agent configuration
+
+The folder `configs/` in this repo *is* the home directory of the VM's user `agent`: its
+entire content is copied into `/home/agent/` while the VM is built. It holds the
+configuration of the three agents, for example
+
+```
+configs/.claude/CLAUDE.md                 instructions Claude Code reads
+configs/.pi/agent/models.json             pi's model providers
+configs/.config/opencode/opencode.json    OpenCode's model providers
+```
+
+To change or add something, edit or place the file where it belongs *relative to the home
+directory* and build the VM again. Inside a running VM these are ordinary files and can be
+edited there as well, but those edits are gone together with the VM.
+
+A folder that is supposed to exist but stay empty needs a `.gitkeep` file inside it (git
+cannot store an empty folder); the marker file itself is removed again in the VM.
+
+**Don't put credentials in here, it is a git repository** — see the section above for
+tokens.
 
 # linux
 

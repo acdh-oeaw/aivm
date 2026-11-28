@@ -1,0 +1,36 @@
+{
+  "$schema": "https://opencode.ai/config.json",
+  "model": "dhinfra/deepseek-v4.1-flash",
+  "permission": "allow",
+  "provider": {
+    "dhinfra": {
+      "npm": "@ai-sdk/openai-compatible",
+      "name": "DH Infra Graz",
+      "options": {
+        "baseURL": "https://api.dhinfra.uni-graz.at/v1",
+        "apiKey": "{env:DHINFRA_API_KEY}"
+      },
+      "models": {
+        "deepseek-v4.1-flash": {
+          "name": "DeepSeek V4.1 Flash"
+        }
+      }
+    },
+    "llamacpp": {
+      "npm": "@ai-sdk/openai-compatible",
+      "name": "llama-server (local)",
+      "options": {
+        "baseURL": "http://127.0.0.1:8080/v1"
+      },
+      "models": {
+        "qwen3.8-27b": {
+          "name": "Qwen3.8 27B (local)",
+          "limit": {
+            "context": 65536,
+            "output": 8192
+          }
+        }
+      }
+    }
+  }
+}

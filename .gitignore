@@ -1,4 +1,6 @@
 **/.aivm
 **/.env
 **/.claude/
-
+# ... except the one in configs/, which is part of agent's home directory in the VM,
+# not Claude Code state.
+!configs/.claude/

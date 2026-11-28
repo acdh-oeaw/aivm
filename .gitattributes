@@ -1,3 +1,7 @@
 *.nix text eol=lf
 *.sh  text eol=lf
 *.bat text eol=crlf
+
+# configs/ ends up inside the VM as-is; keep it LF regardless of the checkout's
+# core.autocrlf. Nothing binary belongs in there.
+configs/** text eol=lf
