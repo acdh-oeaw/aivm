@@ -22,7 +22,6 @@
       path = [ config.system.build.nixos-rebuild config.nix.package config.systemd.package pkgs.git pkgs.coreutils ];
       serviceConfig.Type = "oneshot";
       script = ''
-        # skip if started by an ongoing switch (e.g. a manual nixos-rebuild)
         if systemctl is-active --quiet nixos-rebuild-switch-to-configuration.service; then
           echo "another nixos-rebuild switch is running, skipping"
           exit 0
