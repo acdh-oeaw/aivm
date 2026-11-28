@@ -1,6 +1,8 @@
 #!/bin/bash
 
-source ../.env
+cd "$(dirname "$(realpath "$0")")"
+../all/copy_to_custom.sh
+
 BASE_VM="aivm"
 
 incus stop "$BASE_VM" 2> /dev/null

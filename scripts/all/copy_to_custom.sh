@@ -1,5 +1,7 @@
 #!/bin/bash
 
+cd "$(dirname "$(realpath "$0")")"
+
 rm -rf ../../nix/linux/*
 rm -rf ../../nix/win/*
 rm -rf ../../nix/win_ai_lab/*
