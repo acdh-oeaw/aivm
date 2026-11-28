@@ -30,9 +30,6 @@ in
         - Binaries live in /run/current-system/sw/bin; /usr/bin is mostly empty.
         - /mnt/aivm/ is a folder shared from the host. Files there are the user's real files;
           everything else in the VM can be freely changed or deleted.
-        - Regarding communication style, avoid "claudisms" and the general LLM filler words, which
-          don't add anything to the conversation. Don't try to impress anyone or sound important. Be
-          plain and straight to the point.
         - When creating git commits, only do this in a separate branch 'agent', never on 'main' or
           'master'. The seperate branch 'agent' should be temporarary and always forked anew from
           main. Also never modify or push into 'main' yourself; only the human user will pull in the
@@ -74,7 +71,7 @@ in
         "${home}/.pi/agent/AGENTS.md"."L+".argument = "${agentInstructions}";
       };
 
-      # -- claude --------------------------------------------------------------------------------------
+      # -- claude ----------------------------------------------------------------------------------
       nixpkgs.config.allowUnfreePredicate = pkg:
         builtins.elem (lib.getName pkg) [ "claude-code" ];
       systemd.tmpfiles.settings."10-claude" = {
@@ -102,7 +99,7 @@ in
       };
       environment.variables.IS_SANDBOX = "1";
 
-      # -- opencode ------------------------------------------------------------------------------------
+      # -- opencode --------------------------------------------------------------------------------
       systemd.tmpfiles.settings."10-opencode" = {
         "${home}/.config/opencode".d = { mode = "0700"; inherit user group; };
         "${home}/.config/opencode/opencode.json".f = {
@@ -126,7 +123,7 @@ in
         };
       };
 
-      # -- pi.dev --------------------------------------------------------------------------------------
+      # -- pi.dev ----------------------------------------------------------------------------------
       systemd.tmpfiles.settings."10-pi" = {
         "${home}/.pi".d = { mode = "0700"; inherit user group; };
         "${home}/.pi/agent".d = { mode = "0700"; inherit user group; };
