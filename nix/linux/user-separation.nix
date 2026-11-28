@@ -32,6 +32,5 @@
       security.doas.enable = false;
       security.pam.services.su.requireWheel = true;
       users.users.root.hashedPassword = "!";
-      nix.settings.trusted-users = [ "root" ];
     };
 }
