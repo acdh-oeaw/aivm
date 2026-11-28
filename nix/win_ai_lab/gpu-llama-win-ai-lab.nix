@@ -116,16 +116,9 @@ in
     };
   };
 
-  agents.extraOpencodeProviders.llamacpp = {
-    npm = "@ai-sdk/openai-compatible";
-    name = "llama-server (local)";
-    options.baseURL = "http://127.0.0.1:8080/v1"; # gpu-llama-win-ai-lab.nix: port
-    models."qwen3.8-27b" = { # gpu-llama-win-ai-lab.nix: alias
-      name = "Qwen3.8 27B (local)";
-      limit = {
-        context = 65536; # gpu-llama-win-ai-lab.nix: context
-        output = 8192;
-      };
-    };
-  };
+  # The OpenCode provider for this server is the "llamacpp" entry in
+  # configs/.config/opencode/opencode.json (one config for every variant; on the
+  # variants without a llama-server it is simply an entry nothing answers on).
+  # Its baseURL port, model key and limit.context must match `port`, `alias` and
+  # `context` above.
 }

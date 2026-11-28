@@ -11,7 +11,10 @@
 #   agents.nix                       coding agents (pi, OpenCode, Claude Code), shared by every
 #                                     variant; picks OpenCode from nixos-unstable automatically
 #                                     if that channel is registered (step 1 below), since the
-#                                     nixos-26.05 build segfaults at startup under WSL
+#                                     nixos-26.05 build segfaults at startup under WSL.
+#                                     Their configuration is not generated here: the repo's
+#                                     configs/ folder is agent's home directory and is copied
+#                                     into /home/agent (step 6 below)
 #   core.nix                          packages/settings shared across all platforms
 #   autobuild.nix                     `nixos-rebuild switch` at every boot
 #
@@ -29,6 +32,10 @@
 #   3. From Windows:  wsl --shutdown
 #   4. From Windows:  wsl -d <Distro> -u root exit   (activates the new generation)
 #   5. From Windows:  wsl --shutdown
+#   6. Copy the content of the repo's configs/ folder into /home/agent (as root; the
+#      user exists since step 4), then:
+#        chown -Rh agent:users /home/agent && chmod -R u+rwX,go-rwx /home/agent
+#      (`chown -h`, so the links into /mnt/aivm are changed, not followed.)
 #   From now on:  wsl -d <Distro>            -> user "agent" (no root rights)
 #                 wsl -d <Distro> -u root    -> root (admin work, nixos-rebuild)
 #

@@ -90,6 +90,31 @@ if errorlevel 1 (
     exit /b 1
 )
 
+:: Agent configuration: the repo's configs folder is a mirror of /home/agent (see
+:: AGENTS.md), copied in as a whole. Staged under /root now, while this is still a
+:: pristine NixOS-WSL with the Windows drives mounted, and copied into the home
+:: directory at the end of this script: the user and its home directory only exist
+:: after the first activation below.
+set "CFGDIR=%~dp0..\..\configs"
+if not exist "%CFGDIR%" (
+    echo ERROR: Source folder not found: %CFGDIR%
+    exit /b 1
+)
+:: Resolve the ..\.. ; `wsl --cd` needs a plain absolute Windows path
+for %%I in ("%CFGDIR%") do set "CFGDIR=%%~fI"
+
+echo Staging %CFGDIR% in '%DISTRONAME%' under /root/configs ...
+wsl.exe -d %DISTRONAME% -u root -- mkdir -p /root/configs
+if errorlevel 1 (
+    echo ERROR: creating /root/configs failed.
+    exit /b 1
+)
+wsl.exe -d %DISTRONAME% -u root --cd "%CFGDIR%" -- cp -r ./. /root/configs/
+if errorlevel 1 (
+    echo ERROR: staging the agent configuration failed.
+    exit /b 1
+)
+
 :: Windows folder shared read/write with the user "agent" (mounted at /mnt/aivm).
 :: windows-isolation-win-win-ai-lab.nix reads its Windows path from /etc/nixos/aivm-path.
 :: chcp 65001 above makes this a plain UTF-8 write, no BOM, keeping non-ASCII names intact.
@@ -102,7 +127,7 @@ if errorlevel 1 (
     exit /b 1
 )
 
-:: nixos-unstable channel: agents-win-win-ai-lab.nix takes OpenCode from it
+:: nixos-unstable channel: agents.nix takes OpenCode from it
 :: (the 26.05 one segfaults).
 echo Adding the nixos-unstable channel ...
 wsl.exe -d %DISTRONAME% -u root -- nix-channel --add https://channels.nixos.org/nixos-unstable nixos-unstable
@@ -154,6 +179,19 @@ echo Writing authentication tokens into the VM ...
 ) | wsl.exe -d %DISTRONAME% -u root -- sh -c "sed 's/\r$//' >> /etc/profile.local"
 if errorlevel 1 (
     echo ERROR: writing authentication tokens failed.
+    exit /b 1
+)
+
+:: Copy the staged agent configuration into /home/agent, which exists since the first
+:: activation above. chown with -h, never without: the home directory already holds
+:: root-owned symlinks into /mnt/aivm (nix/all/agents.nix), i.e. into real Windows
+:: files, and those links are to be changed, not followed; chmod -R skips symlinks by
+:: itself. A .gitkeep file is how configs/ marks a folder that is meant to be created
+:: empty, since git cannot track an empty folder.
+echo Copying the agent configuration into /home/agent ...
+wsl.exe -d %DISTRONAME% -u root -- sh -c "set -e; cp -a /root/configs/. /home/agent/; rm -rf /root/configs; find /home/agent -name .gitkeep -delete; chown -Rh agent:users /home/agent; chmod -R u+rwX,go-rwx /home/agent"
+if errorlevel 1 (
+    echo ERROR: copying the agent configuration failed.
     exit /b 1
 )
 

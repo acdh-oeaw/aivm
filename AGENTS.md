@@ -24,6 +24,8 @@ Three target environments, each a NixOS system:
 
 ## Layout
 
+    configs/             mirror of the agent's home directory, copied in by the
+                         build scripts
     nix/all/             source of truth for every Nix module
     nix/linux/          ─┐
     nix/win/             ├ generated — do not edit
@@ -49,16 +51,30 @@ part of the same change. Edits made in them directly are overwritten on the next
 
 ## Design
 
-**Agent configuration is a single Nix module, fully shared.** `nix/all/agents.nix` declares
-an `options.agents` interface — instructions, which OpenCode package, extra model
-providers — and renders one instructions string into the config locations of every
-installed agent. There used to be per-variant `agents-*.nix` files on top of it; now that
-every variant has the same unprivileged `agent` user (see below), nothing in it needs to
-differ per variant, so those are gone. The one real per-platform difference that remains —
-OpenCode's nixos-26.05 build segfaults at startup under WSL — is handled inside agents.nix
-itself: it picks nixos-unstable's build automatically when that channel happens to be
-registered (which only `win`/`win_ai_lab`'s build scripts do), rather than branching per
-variant.
+**Agent configuration is a plain folder, not generated.** `configs/` is a literal mirror
+of `/home/agent`, so `configs/.pi/agent/AGENTS.md` ends up at
+`/home/agent/.pi/agent/AGENTS.md`. Every build script copies its entire content into the
+home directory once, after the first rebuild has created the user: the result is ordinary
+files the agent may edit at runtime, and adding a setting means adding a file, not a Nix
+option. Nix used to render all of it (an `options.agents` interface plus `tmpfiles`
+entries with inlined JSON); `nix/all/agents.nix` is now down to installing the three
+agents plus the two things a committed folder cannot express:
+
+- the `~/.claude` links into `/mnt/aivm` that keep Claude Code's history, projects and
+  plans in the shared folder — a symlink in git does not survive a checkout on Windows,
+  where it becomes a text file;
+- the OpenCode package choice. Its nixos-26.05 build segfaults at startup under WSL, so
+  agents.nix picks nixos-unstable's build automatically when that channel happens to be
+  registered (which only `win`/`win_ai_lab`'s build scripts do), rather than branching per
+  variant.
+
+One folder for every variant has three consequences to keep in mind: the agent
+instructions exist three times, once per tool's config location, and have to be kept in
+sync by hand; the `llamacpp` provider in `configs/.config/opencode/opencode.json` is
+offered on every variant although only `win_ai_lab` runs a llama-server (elsewhere it is
+an entry nothing answers on); and a change to `configs/` only reaches a VM that is built
+again. A folder that is meant to be created empty is marked with a `.gitkeep` file, since
+git cannot track an empty folder; the build scripts delete those after copying.
 
 **The VM rebuilds itself.** `autobuild.nix` runs `nixos-rebuild switch` on every boot, from
 `/etc/nixos` only. `linux` used to additionally import `/mnt/aivm/additions.nix` when that
@@ -83,14 +99,17 @@ sequence, see the header of `nix/all/configuration-base-win-win-ai-lab.nix`.
 
 ## Conventions
 
-- **Line endings.** `.gitattributes` pins `*.nix` and `*.sh` to LF and `*.bat` to CRLF. A
-  stray CR inside a Nix `''` string ends up in a generated shell script and breaks the
-  build, which is why the Windows build script strips CRs from `*.nix`. Keep each file's
-  endings uniform when editing.
+- **Line endings.** `.gitattributes` pins `*.nix`, `*.sh` and everything under `configs/`
+  to LF, and `*.bat` to CRLF. A stray CR inside a Nix `''` string ends up in a generated
+  shell script and breaks the build, which is why the Windows build script strips CRs from
+  `*.nix`; `configs/` is pinned because it is copied into the VM as it is checked out. Keep
+  each file's endings uniform when editing.
 - Commits go on the `agent` branch, never `main`.
 - Commit subjects are usually `path: lowercase description`.
 - Kept out of git: the host build's `.env`, plus the per-session `.aivm` and `.claude/`
-  that `aivm.sh` creates in whichever directory it is launched from.
+  that `aivm.sh` creates in whichever directory it is launched from. `.gitignore`'s
+  `**/.claude/` therefore needs the exception for `configs/.claude/`, which is a config
+  folder, not session state.
 - The WSL variants cannot be evaluated from inside a `linux` VM, since they need
   `<nixos-wsl>`. There, `nix-instantiate --parse` is the available check.
 
