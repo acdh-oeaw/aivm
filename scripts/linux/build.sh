@@ -13,11 +13,6 @@ incus init images:nixos/26.05 "$BASE_VM" --vm \
   --config limits.memory=8GiB \
   --device root,size=100GiB \
   --config security.secureboot=false
-# Maps the host user (presumed uid/gid 1000) to the guest's "agent" (also 1000,
-# see nix/all/user-separation.nix) for virtiofs-shared disk devices, i.e. just
-# /mnt/aivm below. Root still reads/writes it fine regardless (root ignores
-# file permissions outright); this is what gives agent, not just root, access.
-#incus config set "$BASE_VM" raw.idmap $'uid 1000 1000\ngid 1000 1000'
 
 echo "Starting and configuring VM"
 incus start "$BASE_VM"
