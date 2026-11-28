@@ -13,12 +13,6 @@
     setSocketVariable = true;
   };
 
-  environment.interactiveShellInit = ''
-    if [ -d /mnt/aivm ] && { [ "$PWD" = "$HOME" ] || [ "$PWD" = / ]; }; then
-      cd /mnt/aivm
-    fi
-  '';
-
   programs.git = {
     enable = true;
     config = {

@@ -15,8 +15,6 @@ let
     else null;
 in
 {
-  imports = [ ./user-separation.nix ];
-
   wsl.defaultUser = user;
 
   wsl.wslConf.interop.enabled = false;

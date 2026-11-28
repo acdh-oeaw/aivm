@@ -13,7 +13,8 @@
     ./core.nix
     ./autobuild.nix
     ./agents.nix
-    ./linux-isolation.nix
+    ./user-separation.nix
+    ./login-linux.nix
   ];
 
   networking = {

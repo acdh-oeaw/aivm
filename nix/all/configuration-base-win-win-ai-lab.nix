@@ -6,7 +6,9 @@
     ./core.nix
     ./autobuild.nix
     ./agents.nix
-    ./windows-isolation-win-win-ai-lab.nix
+    ./wsl-isolation-win-win-ai-lab.nix
+    ./user-separation.nix
+    ./login-win-win-ai-lab.nix
   ];
 
   wsl.enable = true;
