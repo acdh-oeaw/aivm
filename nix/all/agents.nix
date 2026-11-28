@@ -29,13 +29,5 @@ in
 
     nixpkgs.config.allowUnfreePredicate = pkg:
       builtins.elem (lib.getName pkg) [ "claude-code" ];
-    systemd.tmpfiles.settings."10-claude" = {
-      "${home}/.claude".d = { mode = "0700"; inherit user group; };
-      "${home}/.claude/projects"."L+".argument = "/mnt/aivm/.claude/projects";
-      "${home}/.claude/history.jsonl"."L+".argument = "/mnt/aivm/.claude/history.jsonl";
-      "${home}/.claude/file-history"."L+".argument = "/mnt/aivm/.claude/file-history";
-      "${home}/.claude/plans"."L+".argument = "/mnt/aivm/.claude/plans";
-    };
-    environment.variables.IS_SANDBOX = "1";
   };
 }

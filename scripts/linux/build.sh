@@ -29,7 +29,7 @@ incus file push ../../nix/linux/* "$BASE_VM"/etc/nixos/
 incus exec "$BASE_VM" -- bash -lc 'nixos-rebuild switch'
 
 incus file push -r -p ../../configs "$BASE_VM"/tmp/
-incus exec "$BASE_VM" -- bash -lc 'rmdir /home/agent/ && mv /tmp/configs /home/agent'
+incus exec "$BASE_VM" -- bash -lc 'mv /tmp/configs/.* /home/agent'
 
 incus stop "$BASE_VM"
 
