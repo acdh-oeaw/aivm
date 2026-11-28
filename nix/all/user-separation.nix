@@ -24,7 +24,6 @@
       users.users.${user} = {
         inherit uid;
         isNormalUser = true;
-
         extraGroups = lib.mkForce [ ];
       };
 
@@ -32,15 +31,7 @@
       security.sudo-rs.enable = false;
       security.doas.enable = false;
       security.pam.services.su.requireWheel = true;
-
       users.users.root.hashedPassword = "!";
-
       nix.settings.trusted-users = [ "root" ];
-
-      virtualisation.docker.enable = lib.mkForce false;
-      virtualisation.docker.rootless = {
-        enable = true;
-        setSocketVariable = true;
-      };
     };
 }
