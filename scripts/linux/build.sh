@@ -21,8 +21,6 @@ incus exec "$BASE_VM" -- timedatectl set-timezone "$(timedatectl show -p Timezon
 mkdir -p ~/aivm
 incus config device add "$BASE_VM" share disk source=~/aivm path=/mnt/aivm/ 2> /dev/null
 source ../.env
-incus config set "$BASE_VM" environment.CLAUDE_CODE_OAUTH_TOKEN="$CLAUDE_CODE_OAUTH_TOKEN"
-incus config set "$BASE_VM" environment.DHINFRA_API_KEY="$DHINFRA_API_KEY"
 incus file pull "$BASE_VM"/etc/nixos/configuration.nix ../../nix/original/linux/
 incus file pull "$BASE_VM"/etc/nixos/incus.nix ../../nix/original/linux/
 incus file push ../../nix/linux/* "$BASE_VM"/etc/nixos/
@@ -30,6 +28,8 @@ incus exec "$BASE_VM" -- bash -lc 'nixos-rebuild switch'
 
 incus file push -r -p ../../configs "$BASE_VM"/tmp/
 incus exec "$BASE_VM" -- bash -lc 'mv /tmp/configs/.* /home/agent'
+incus exec "$BASE_VM" -- bash -lc "echo 'export DHINFRA_API_KEY=$DHINFRA_API_KEY' >> /home/agent/.profile"
+incus exec "$BASE_VM" -- bash -lc "echo 'export CLAUDE_CODE_OAUTH_TOKEN=$CLAUDE_CODE_OAUTH_TOKEN' >> /home/agent/.profile"
 
 incus stop "$BASE_VM"
 
