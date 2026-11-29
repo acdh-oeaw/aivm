@@ -41,7 +41,7 @@ DHINFRA_API_KEY=<INSERT_TOKEN_HERE>
 Alternatively, you can add a var into a pre-existing VM by entering the VM (not host!) and running
 for example (as root; see "how to run" below for how to get a root shell):
 ```
-echo 'export DHINFRA_API_KEY=<INSERT_TOKEN_HERE>' >> /etc/profile.local
+echo 'export DHINFRA_API_KEY=<INSERT_TOKEN_HERE>' >> ~/.profile
 ```
 
 # agent configuration
