@@ -32,6 +32,6 @@
       security.doas.enable = false;
       security.pam.services.su.requireWheel = true;
       users.users.root.hashedPassword = "!";
-      users.users.root.initialHashedPassword = "!";
+      users.users.root.initialHashedPassword = lib.mkForce null;
     };
 }
