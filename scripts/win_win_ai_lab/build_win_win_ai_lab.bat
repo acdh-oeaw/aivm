@@ -171,17 +171,11 @@ if errorlevel 1 (
     exit /b 1
 )
 
-:: incus has a per-instance environment store that `incus exec` inherits into every
-:: process (that's what scripts/linux/build.sh uses); WSL has no equivalent, so this
-:: appends to /etc/profile.local instead: NixOS's generated /etc/profile sources it
-:: unconditionally for every login shell, regardless of which shell agent runs, and
-:: `wsl -d` starts one by default. sed strips the CR that `echo` below adds, so the
-:: file stays LF-only.
 echo Writing authentication tokens into the VM ...
 (
     echo export CLAUDE_CODE_OAUTH_TOKEN=%CLAUDE_CODE_OAUTH_TOKEN%
     echo export DHINFRA_API_KEY=%DHINFRA_API_KEY%
-) | wsl.exe -d %DISTRONAME% -u root -- sh -c "sed 's/\r$//' >> /etc/profile.local"
+) | wsl.exe -d %DISTRONAME% -u root -- sh -c "sed 's/\r$//' >> /home/agent/.profile"
 if errorlevel 1 (
     echo ERROR: writing authentication tokens failed.
     exit /b 1
