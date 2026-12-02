@@ -72,7 +72,7 @@ in
       nixpkgs.config.allowUnfreePredicate = pkg:
         builtins.elem (lib.getName pkg) [ "claude-code" ];
       systemd.tmpfiles.settings."10-claude" = {
-        "${home}/.claude.json"."f+" = {
+        "${home}/.claude.json"."f" = {
           mode = "0600"; inherit user group;
           argument = builtins.toJSON {
             hasCompletedOnboarding = true;
@@ -81,7 +81,7 @@ in
             };
           };
         };
-        "${home}/.claude/settings.json"."f+" = {
+        "${home}/.claude/settings.json"."f" = {
           mode = "0600"; inherit user group;
           argument = builtins.toJSON {
             permissions.defaultMode = "bypassPermissions";
