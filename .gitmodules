@@ -1,0 +1,3 @@
+[submodule "nix/linux"]
+	path = nix/linux
+	url = https://github.com/acdh-oeaw/aivm-nix-linux.git
