@@ -14,12 +14,10 @@
     htop
     uv
     nodejs
+    distrobox
   ];
 
-  virtualisation.docker.rootless = {
-    enable = true;
-    setSocketVariable = true;
-  };
+  virtualisation.podman.enable = true;
 
   services.envfs.enable = true;
 }

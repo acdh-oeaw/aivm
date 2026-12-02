@@ -22,6 +22,7 @@ in
           `nix shell nixpkgs#<package>`; this does not persist across VM restarts. There is no way
           for you to make a package or config change permanent yourself (that needs root, which you
           don't have): ask the human to add it to the repo's nix config instead.
+        - should another linux environment be necessary, you may also use podman or distrobox
         - Binaries live in /run/current-system/sw/bin; /usr/bin is mostly empty.
         - /mnt/aivm/ is a folder shared from the host. Files there are the user's real files;
           everything else in the VM can be freely changed or deleted.
