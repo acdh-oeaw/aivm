@@ -20,4 +20,8 @@
     enable = true;
     setSocketVariable = true;
   };
+
+  {
+    services.envfs.enable = true;
+  }
 }
