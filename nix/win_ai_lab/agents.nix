@@ -106,7 +106,10 @@ in
                   baseURL = "https://api.dhinfra.uni-graz.at/v1";
                   apiKey = "{env:DHINFRA_API_KEY}";
                 };
-                models."deepseek-v4.1-flash".name = "DeepSeek V4.1 Flash";
+                models = {
+                  "deepseek-v4.1-flash".name = "DeepSeek V4.1 Flash";
+                  "glm-5.3-flash".name = "glm-5.3-flash";
+                };
               };
             } // config.agents.extraOpencodeProviders;
           };
@@ -123,7 +126,10 @@ in
               baseUrl = "https://api.dhinfra.uni-graz.at/v1";
               api = "openai-completions";
               apiKey = "DHINFRA_API_KEY";
-              models = [ { id = "deepseek-v4.1-flash"; name = "DeepSeek V4.1 Flash"; } ];
+              models = [
+                { id = "deepseek-v4.1-flash"; name = "DeepSeek V4.1 Flash"; }
+                { id = "glm-5.3-flash"; name = "glm-5.3-flash"; }
+              ];
             };
           };
         };
