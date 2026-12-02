@@ -31,5 +31,5 @@
 
   system.stateVersion = "26.05";
 
-  networking.hostName = lib.mkForce "dev-vm";
+  networking.hostName = lib.mkForce "aivm";
 }
