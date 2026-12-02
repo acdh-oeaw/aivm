@@ -29,7 +29,8 @@ in
         - When creating git commits, only do this in a separate branch 'agent', never on 'main' or
           'master'. The seperate branch 'agent' should be temporarary and always forked anew from
           main. Also never modify or push into 'main' yourself; only the human user will pull in the
-          changes from 'agent' themselves.
+          changes from 'agent' themselves. Tell the user, they should issue `git checkout main && 
+          git merge --no-ff agent`
       '';
       description = "Agent instructions (CLAUDE.md / AGENTS.md content).";
     };
