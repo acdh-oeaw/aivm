@@ -15,6 +15,10 @@ if exist "%ENVFILE%" (
     )
 )
 
+:: Repository /etc/nixos is fetched from on every boot (nix/all/autobuild.nix:
+:: git fetch origin main, git reset --hard origin/main, nixos-rebuild switch).
+set "UPDATE_REPO=https://github.com/acdh-oeaw/aivm-nix-win-ai-lab.git"
+
 :: download
 
 set "URL=https://github.com/nix-community/NixOS-WSL/releases/download/2605.7.2/nixos.wsl"
@@ -71,9 +75,11 @@ if not exist "%SRCDIR%" (
 :: Resolve the ..\.. ; `wsl --cd` needs a plain absolute Windows path
 for %%I in ("%SRCDIR%") do set "SRCDIR=%%~fI"
 
-:: Copy the folder contents into /etc/nixos, overwriting existing files
+:: Copy the folder contents into /etc/nixos, overwriting existing files. nix\win_ai_lab
+:: is a git submodule, so it holds a .git file pointing into this repo's .git/modules;
+:: that one is left out, /etc/nixos gets its own repository further down.
 echo Copying %SRCDIR% to /etc/nixos/ in '%DISTRONAME%' ...
-wsl.exe -d %DISTRONAME% -u root --cd "%SRCDIR%" -- cp -r ./. /etc/nixos/
+wsl.exe -d %DISTRONAME% -u root --cd "%SRCDIR%" -- sh -c "find . -mindepth 1 -maxdepth 1 ! -name .git -exec cp -r -t /etc/nixos/ {} +"
 if errorlevel 1 (
     echo ERROR: copy failed.
     exit /b 1
@@ -87,31 +93,6 @@ set "SW=/run/current-system/sw/bin"
 wsl.exe -d %DISTRONAME% -u root --exec "%SW%/find" /etc/nixos -name "*.nix" -exec "%SW%/sed" -i "s/\r$//" "{}" "+"
 if errorlevel 1 (
     echo ERROR: converting line endings failed.
-    exit /b 1
-)
-
-:: Agent configuration: the repo's configs folder is a mirror of /home/agent (see
-:: AGENTS.md), copied in as a whole. Staged under /root now, while this is still a
-:: pristine NixOS-WSL with the Windows drives mounted, and copied into the home
-:: directory at the end of this script: the user and its home directory only exist
-:: after the first activation below.
-set "CFGDIR=%~dp0..\..\configs"
-if not exist "%CFGDIR%" (
-    echo ERROR: Source folder not found: %CFGDIR%
-    exit /b 1
-)
-:: Resolve the ..\.. ; `wsl --cd` needs a plain absolute Windows path
-for %%I in ("%CFGDIR%") do set "CFGDIR=%%~fI"
-
-echo Staging %CFGDIR% in '%DISTRONAME%' under /root/configs ...
-wsl.exe -d %DISTRONAME% -u root -- mkdir -p /root/configs
-if errorlevel 1 (
-    echo ERROR: creating /root/configs failed.
-    exit /b 1
-)
-wsl.exe -d %DISTRONAME% -u root --cd "%CFGDIR%" -- cp -r ./. /root/configs/
-if errorlevel 1 (
-    echo ERROR: staging the agent configuration failed.
     exit /b 1
 )
 
@@ -171,6 +152,17 @@ if errorlevel 1 (
 echo Restarting with the new wsl.conf (restart 2/2) ...
 wsl.exe --shutdown
 
+:: Auto update: make /etc/nixos a git repository tracking UPDATE_REPO, so
+:: rebuild-on-boot (nix/all/autobuild.nix) pulls it on every following start.
+:: Done only now because git comes with the new generation (core.nix), which the
+:: pristine NixOS-WSL does not have.
+echo Setting up auto update from %UPDATE_REPO% ...
+wsl.exe -d %DISTRONAME% -u root -- sh -c "cd /etc/nixos && git init -b main && git remote add origin %UPDATE_REPO%"
+if errorlevel 1 (
+    echo ERROR: setting up auto update failed.
+    exit /b 1
+)
+
 :: incus has a per-instance environment store that `incus exec` inherits into every
 :: process (that's what scripts/linux/build.sh uses); WSL has no equivalent, so this
 :: appends to /etc/profile.local instead: NixOS's generated /etc/profile sources it
@@ -184,19 +176,6 @@ echo Writing authentication tokens into the VM ...
 ) | wsl.exe -d %DISTRONAME% -u root -- sh -c "sed 's/\r$//' >> /etc/profile.local"
 if errorlevel 1 (
     echo ERROR: writing authentication tokens failed.
-    exit /b 1
-)
-
-:: Copy the staged agent configuration into /home/agent, which exists since the first
-:: activation above. chown with -h, never without: the home directory already holds
-:: root-owned symlinks into /mnt/aivm (nix/all/agents.nix), i.e. into real Windows
-:: files, and those links are to be changed, not followed; chmod -R skips symlinks by
-:: itself. A .gitkeep file is how configs/ marks a folder that is meant to be created
-:: empty, since git cannot track an empty folder.
-echo Copying the agent configuration into /home/agent ...
-wsl.exe -d %DISTRONAME% -u root -- sh -c "set -e; cp -a /root/configs/. /home/agent/; rm -rf /root/configs; find /home/agent -name .gitkeep -delete; chown -Rh agent:users /home/agent; chmod -R u+rwX,go-rwx /home/agent"
-if errorlevel 1 (
-    echo ERROR: copying the agent configuration failed.
     exit /b 1
 )
 
