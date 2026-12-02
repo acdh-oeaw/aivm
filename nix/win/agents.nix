@@ -22,13 +22,15 @@ in
           `nix shell nixpkgs#<package>`; this does not persist across VM restarts. There is no way
           for you to make a package or config change permanent yourself (that needs root, which you
           don't have): ask the human to add it to the repo's nix config instead.
+        - should another linux environment be necessary, you may also use podman or distrobox
         - Binaries live in /run/current-system/sw/bin; /usr/bin is mostly empty.
         - /mnt/aivm/ is a folder shared from the host. Files there are the user's real files;
           everything else in the VM can be freely changed or deleted.
         - When creating git commits, only do this in a separate branch 'agent', never on 'main' or
           'master'. The seperate branch 'agent' should be temporarary and always forked anew from
           main. Also never modify or push into 'main' yourself; only the human user will pull in the
-          changes from 'agent' themselves.
+          changes from 'agent' themselves. Tell the user, they should issue `git checkout main && 
+          git merge --no-ff agent`
       '';
       description = "Agent instructions (CLAUDE.md / AGENTS.md content).";
     };
@@ -43,6 +45,12 @@ in
       type = lib.types.attrsOf lib.types.attrs;
       default = { };
       description = "Extra entries merged into opencode.json's `provider`, keyed by provider name.";
+    };
+
+    extraPiProviders = lib.mkOption {
+      type = lib.types.attrsOf lib.types.attrs;
+      default = { };
+      description = "Extra entries merged into pi's models.json `providers`, keyed by provider name.";
     };
   };
 
@@ -121,16 +129,18 @@ in
         "${home}/.pi/agent/models.json"."f+" = {
           mode = "0600"; inherit user group;
           argument = builtins.toJSON {
-            providers.dhinfra = {
-              name = "DH Infra Graz";
-              baseUrl = "https://api.dhinfra.uni-graz.at/v1";
-              api = "openai-completions";
-              apiKey = "DHINFRA_API_KEY";
-              models = [
-                { id = "deepseek-v4.1-flash"; name = "DeepSeek V4.1 Flash"; }
-                { id = "glm-5.3-flash"; name = "glm-5.3-flash"; }
-              ];
-            };
+            providers = {
+              dhinfra = {
+                name = "DH Infra Graz";
+                baseUrl = "https://api.dhinfra.uni-graz.at/v1";
+                api = "openai-completions";
+                apiKey = "DHINFRA_API_KEY";
+                models = [
+                  { id = "deepseek-v4.1-flash"; name = "DeepSeek V4.1 Flash"; }
+                  { id = "glm-5.3-flash"; name = "glm-5.3-flash"; }
+                ];
+              };
+            } // config.agents.extraPiProviders;
           };
         };
       };
