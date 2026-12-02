@@ -26,12 +26,15 @@
           echo "another nixos-rebuild switch is running, skipping"
           exit 0
         fi
+        cd /etc/nixos
+        git fetch origin main
+        git reset --hard origin/main
         nixos-rebuild switch
       '';
     };
 
     systemd.services.rebuild-on-boot = config.autobuild.common // {
-      description = "Rebuild NixOS on boot";
+      description = "Fetch /etc/nixos from git and rebuild on boot";
       wantedBy = [ "multi-user.target" ];
       after = [ "network-online.target" ];
     };
