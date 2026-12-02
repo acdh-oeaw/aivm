@@ -4,7 +4,7 @@ cd "$(dirname "$(realpath "$0")")"
 ../all/copy_to_custom.sh
 
 BASE_VM="aivm"
-UPDATE_REPO="https://github.com/SteffRhes/aivm-nix-linux.git"
+UPDATE_REPO="https://github.com/acdh-oeaw/aivm-nix-linux.git"
 
 incus stop "$BASE_VM" 2> /dev/null
 incus delete "$BASE_VM" 2> /dev/null
