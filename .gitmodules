@@ -1,3 +1,6 @@
 [submodule "nix/linux"]
 	path = nix/linux
 	url = https://github.com/acdh-oeaw/aivm-nix-linux.git
+[submodule "nix/win_ai_lab"]
+	path = nix/win_ai_lab
+	url = https://github.com/acdh-oeaw/aivm-nix-win-ai-lab.git
