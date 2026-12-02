@@ -30,5 +30,3 @@ incus exec "$BASE_VM" -- bash -lc "cd /etc/nixos/ && git init -b main && git rem
 incus exec "$BASE_VM" -- bash -lc "echo 'export DHINFRA_API_KEY=$DHINFRA_API_KEY' >> /home/agent/.profile"
 incus exec "$BASE_VM" -- bash -lc "echo 'export CLAUDE_CODE_OAUTH_TOKEN=$CLAUDE_CODE_OAUTH_TOKEN' >> /home/agent/.profile"
 
-incus stop "$BASE_VM"
-
