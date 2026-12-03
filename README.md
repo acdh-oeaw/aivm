@@ -50,12 +50,30 @@ automatic updates are enabled and maintenace is carried out by the technical sta
 build and adapt your own version, then you become responsible for maintaing your VM and merging in
 updates yourself.
 
+# prerequisites
+
+## windows WSL
+
+Open a terminal and type `wsl --version`. If you see no error messages, you're good to go. If
+not, enable WSL: https://learn.microsoft.com/en-us/windows/wsl/install .
+
+If you get an error message like `WslRegisterDistribution failed with error: 0x80370102` or `WSL2 is
+unable to start since virtualization is not enabled on this machine.`, you'll need to enable
+virtualization support in your BIOS.
+
+If you have trouble, ask our admins.
+
+## linux
+
+install incus by following the instructions at:
+https://linuxcontainers.org/incus/docs/main/installing/#installing 
+
+Usually you'll need to do `incus admin init`. Also, it is recommended to set up incus in a non-root
+way and use BTRFS as storage backed for automatic deduplication.
+
 # How to use a pre-built VM
 
 ## windows
-
-Open a terminal and type `wsl --version`. If you see no error messages, you're good to go. If
-not, enable WSL: https://learn.microsoft.com/en-us/windows/wsl/install or ask our admins.
 
 The currently built image resides at https://oeawcloud.oeaw.ac.at/index.php/s/fze8BJixKYXLjFL
 
@@ -110,8 +128,6 @@ itself. Most configuration happens inside the controlled VM with nix. For more i
 use WSL, ask your agent or see the documentation.
 
 ## linux
-
-prerequisite: have incus installed: https://linuxcontainers.org/incus/docs/main/installing/#installing It is recommended to set up incus in a non-root way.
 
 The currently built image resides at https://oeawcloud.oeaw.ac.at/index.php/s/jsjkRarXL6RYtMt
 
