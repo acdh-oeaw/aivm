@@ -57,12 +57,25 @@ updates yourself.
 Open a terminal and type `wsl --version`. If you see no error messages, you're good to go. If
 not, enable WSL: https://learn.microsoft.com/en-us/windows/wsl/install or ask our admins.
 
-The currently built image resides at https://oeawcloud.oeaw.ac.at/index.php/s/57LEkFHcNbxmAZ2?dir=/win
+The currently built image resides at 
 
-To download and install
+To download:
 
 ```
-curl.exe -fsSLo "%TEMP%\setup_aivm.bat" https://raw.githubusercontent.com/acdh-oeaw/aivm/main/scripts/win_win_ai_lab/setup_aivm.bat && "%TEMP%\setup_aivm.bat"
+curl.exe -L -o aivm.wsl https://oeawcloud.oeaw.ac.at/public.php/dav/files/fze8BJixKYXLjFL
+```
+
+install 
+
+```
+wsl --install --from-file .\aivm.wsl --name aivm --no-launch
+```
+
+Download and run this script to create a shared folder (On your host under
+`C:\Users\<YOUR_USER>\aivm`)
+
+```
+curl.exe -fsSLo "$env:TEMP\mount_aivm.bat" https://raw.githubusercontent.com/acdh-oeaw/aivm/main/scripts/win_win_ai_lab/mount_aivm.bat; & "$env:TEMP\mount_aivm.bat"
 ```
 
 verify that you see the VM 'aivm'
