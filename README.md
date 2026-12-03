@@ -68,7 +68,7 @@ curl.exe -L -o aivm.wsl https://oeawcloud.oeaw.ac.at/public.php/dav/files/fze8BJ
 install 
 
 ```
-wsl --install --from-file .\aivm.wsl --name aivm --no-launch
+wsl --install --from-file aivm.wsl --name aivm --no-launch
 ```
 
 Download and run this script to create a shared folder (On your host under
