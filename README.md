@@ -260,7 +260,7 @@ details and pre-boot configurations are happening in the build scripts
 [./scripts/linux/build.sh](./scripts/linux/build.sh) and
 [./scripts/win_win_ai_lab/build_win_win_ai_lab.bat](./scripts/win_win_ai_lab/build_win_win_ai_lab.bat).
 The nix files have suffixes indicating which hosts they belong to, e.g. `-linux` relates to linux
-hosts, while `-win-win-ai-lab` relates to bot windows variants. Files without a suffix are used by
+hosts, while `-win-win-ai-lab` relates to both windows variants. Files without a suffix are used by
 all three variants. After modifications, the files are copied over into the submodules with helper
 scripts [./scripts/linux/copy_to_custom.sh](./scripts/linux/copy_to_custom.sh) and
 [./scripts/win_win_ai_lab/copy_to_custom.bat](./scripts/win_win_ai_lab/copy_to_custom.bat). The
