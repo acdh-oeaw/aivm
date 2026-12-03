@@ -10,6 +10,13 @@ chcp 65001 >nul
 ::                 (nix/all/autobuild.nix: git fetch origin main,
 ::                 git reset --hard origin/main, nixos-rebuild switch)
 ::   REBUILD_OPTS  extra arguments for the first nixos-rebuild, may be empty
+::   MOUNT_AIVM    1: share %USERPROFILE%\aivm as /mnt/aivm (via mount_aivm.bat),
+::                 0: leave it out, e.g. for an image that is exported and handed on;
+::                 run mount_aivm.bat on the target host then. Default 1.
+::   PASS_ENV      1: write the tokens from scripts\.env into the agent's ~/.profile,
+::                 0: leave them out. Default 1.
+if not defined MOUNT_AIVM set "MOUNT_AIVM=1"
+if not defined PASS_ENV set "PASS_ENV=1"
 if not defined VARIANT (
     echo ERROR: VARIANT is not set; run scripts\win\build.bat or scripts\win_ai_lab\build.bat.
     exit /b 1
@@ -21,11 +28,11 @@ if not defined UPDATE_REPO (
 
 :: Authentication tokens: loaded from scripts/.env (same file scripts/linux/build.sh
 :: reads), forwarded into the VM near the end. A missing file or var just ends up
-:: empty, same as the linux script.
+:: empty, same as the linux script. Skipped with PASS_ENV=0.
 set "CLAUDE_CODE_OAUTH_TOKEN="
 set "DHINFRA_API_KEY="
 set "ENVFILE=%~dp0..\.env"
-if exist "%ENVFILE%" (
+if "%PASS_ENV%"=="1" if exist "%ENVFILE%" (
     for /f "usebackq eol=# tokens=1,* delims==" %%A in ("%ENVFILE%") do (
         if "%%A"=="CLAUDE_CODE_OAUTH_TOKEN" set "CLAUDE_CODE_OAUTH_TOKEN=%%B"
         if "%%A"=="DHINFRA_API_KEY" set "DHINFRA_API_KEY=%%B"
@@ -113,27 +120,25 @@ if errorlevel 1 (
 :: so they are not in the Nix config: wsl-isolation-win-win-ai-lab.nix mounts whatever
 :: /var/lib/aivm/mounts lists ("<mount point> <Windows path>" per line) at every boot.
 :: To change them later, edit that file as root and restart the distro.
-::   /mnt/aivm  %USERPROFILE%\aivm, the agent's workspace (created if missing)
 ::   /mnt/d     D:, only if this host has one (gpu-llama-win-ai-lab.nix loads its
 ::              model from there)
-:: The lines go through a temp file, written with delayed expansion: the path may hold
-:: characters cmd would otherwise parse (& ) ^). chcp 65001 above keeps non-ASCII names
-:: intact as UTF-8; the CRs of cmd's line endings are stripped at boot.
-set "AIVMDIR=%USERPROFILE%\aivm"
-if not exist "%AIVMDIR%" mkdir "%AIVMDIR%"
-set "MOUNTLIST=%DIR%\mounts"
-setlocal EnableDelayedExpansion
-> "!MOUNTLIST!" echo(/mnt/aivm !AIVMDIR!
-if exist D:\ >> "!MOUNTLIST!" echo(/mnt/d D:
-endlocal
-echo Writing /var/lib/aivm/mounts:
-type "%MOUNTLIST%"
-wsl.exe -d %DISTRONAME% -u root -- sh -c "mkdir -p /var/lib/aivm && cat > /var/lib/aivm/mounts" < "%MOUNTLIST%"
-if errorlevel 1 (
-    echo ERROR: writing the mount list failed.
-    exit /b 1
+::   /mnt/aivm  %USERPROFILE%\aivm, the agent's workspace, only with MOUNT_AIVM=1;
+::              added by mount_aivm.bat, which can also add it to an imported image
+:: The CRs of cmd's line endings are stripped at boot.
+if exist D:\ (
+    echo Writing /var/lib/aivm/mounts: /mnt/d D:
+    echo /mnt/d D:| wsl.exe -d %DISTRONAME% -u root -- sh -c "mkdir -p /var/lib/aivm && cat > /var/lib/aivm/mounts"
+    if errorlevel 1 (
+        echo ERROR: writing the mount list failed.
+        exit /b 1
+    )
 )
-del /q "%MOUNTLIST%"
+if "%MOUNT_AIVM%"=="1" (
+    call "%~dp0mount_aivm.bat" %DISTRONAME%
+    if errorlevel 1 exit /b 1
+) else (
+    echo Skipping the /mnt/aivm share ^(MOUNT_AIVM=%MOUNT_AIVM%^).
+)
 
 :: nixos-unstable channel: agents.nix takes OpenCode from it
 :: (the 26.05 one segfaults).
@@ -185,14 +190,18 @@ if errorlevel 1 (
     exit /b 1
 )
 
-echo Writing authentication tokens into the VM ...
-(
-    echo export CLAUDE_CODE_OAUTH_TOKEN=%CLAUDE_CODE_OAUTH_TOKEN%
-    echo export DHINFRA_API_KEY=%DHINFRA_API_KEY%
-) | wsl.exe -d %DISTRONAME% -u root -- sh -c "sed 's/\r$//' >> /home/agent/.profile"
-if errorlevel 1 (
-    echo ERROR: writing authentication tokens failed.
-    exit /b 1
+if "%PASS_ENV%"=="1" (
+    echo Writing authentication tokens into the VM ...
+    (
+        echo export CLAUDE_CODE_OAUTH_TOKEN=%CLAUDE_CODE_OAUTH_TOKEN%
+        echo export DHINFRA_API_KEY=%DHINFRA_API_KEY%
+    ) | wsl.exe -d %DISTRONAME% -u root -- sh -c "sed 's/\r$//' >> /home/agent/.profile"
+    if errorlevel 1 (
+        echo ERROR: writing authentication tokens failed.
+        exit /b 1
+    )
+) else (
+    echo Skipping authentication tokens ^(PASS_ENV=%PASS_ENV%^).
 )
 
 echo Done. Start it with: wsl -d %DISTRONAME%
