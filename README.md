@@ -113,20 +113,18 @@ prerequisite: have incus installed: https://linuxcontainers.org/incus/docs/main/
 
 The currently built image resides at https://oeawcloud.oeaw.ac.at/index.php/s/jsjkRarXL6RYtMt
 
-To download:
+lazy install script (downloads and installs the VM, creates shared folder at `~/aivm`)
 ```
-curl -L -o aivm.tar.xz https://oeawcloud.oeaw.ac.at/public.php/dav/files/jsjkRarXL6RYtMt
-```
-
-import
-```
-incus import aivm.tar.xz aivm
+curl -fsS https://raw.githubusercontent.com/acdh-oeaw/aivm/refs/heads/main/scripts/linux/install_prebuilt.sh | sh
 ```
 
-add shared folder
+non-lazy install, step by step
 ```
-mkdir ~/aivm
-incus config device add aivm share disk source=~/aivm path=/mnt/aivm/
+curl -o /tmp/aivm.tar.xz https://oeawcloud.oeaw.ac.at/public.php/dav/files/jsjkRarXL6RYtMt
+incus import /tmp/aivm.tar.xz aivm
+mkdir -p "$HOME"/aivm
+incus config device add aivm share disk source="$HOME"/aivm path=/mnt/aivm/
+rm /tmp/aivm.tar.xz
 ```
 
 verify that you see the VM 'aivm'
