@@ -139,7 +139,7 @@ start vm
 incus start aivm
 ```
 
-wait a few seonds (roughly 10-20)
+wait a few seonds (roughly 5-10)
 ```
 incus exec aivm -- bash
 ```
