@@ -11,7 +11,7 @@ Convenient sandboxed AI agents, tools included and forking friendly.
   - [linux](#linux)
 - [usage inside the VM](#usage-inside-the-vm)
 - [authentication](#authentication)
-  - [Injecting vars into a pre-existing and running VW](#injecting-vars-into-a-pre-existing-and-running-vw)
+  - [Injecting vars into a pre-existing and running VM](#injecting-vars-into-a-pre-existing-and-running-VM)
   - [Injecting vars during building](#injecting-vars-during-building)
 - [how to build and adapt a VM](#how-to-build-and-adapt-a-vm)
   - [windows](#windows-1)
@@ -114,7 +114,7 @@ use WSL, ask your agent or see the documentation.
 
 ## linux
 
-prerequisite: have incus installed: https://linuxcontainers.org/incus/docs/main/installing/#installing
+prerequisite: have incus installed: https://linuxcontainers.org/incus/docs/main/installing/#installing It is recommended to set up incus in a non-root way.
 
 The currently built image resides at https://oeawcloud.oeaw.ac.at/index.php/s/jsjkRarXL6RYtMt
 
@@ -190,13 +190,17 @@ magnitude slower), especially if you're dealing with many small files. If slow f
 concern, you might want to move your data processing into the VM entirely, and importing and
 exporting data via git to a remote repo.
 
-Notable available tools by default:
+Notable tools available by default:
 - uv, python
 - npm
 - podman, distrobox
 
-Exiting the VM is done by typing `exit` or pressing `ctrl-d` (on linux hosts do this twice as the
-second shell is automatically root).
+When it comes to modifying the VM itself, this can only be done by `root` as the `agent` user has no
+rights to modify `/etc/nixos` or become root. Note however that modifications to `/etc/nixos` may
+prevent the OS from updating itself automatically as the repo tracking `/etc/nixos` may not do a
+clean `git pull` on startup if tracked files were modified. Thus, live modifications to `/etc/nixos`
+are best understood as merely experimental, and if persistent customization is desired, please refer
+to the section [customize](#customize).
 
 # authentication
 
@@ -208,7 +212,7 @@ provider requires it. Currently this VM supports DH Infra and claude code tokens
 inside the VM with the environment variables `DHINFRA_API_KEY` and `CLAUDE_CODE_OAUTH_TOKEN`. You
 can set them in one of the two following ways.
 
-## Injecting vars into a pre-existing and running VW:
+## Injecting vars into a pre-existing and running VM:
 
 inside the VM, regardless of host:
 ```
