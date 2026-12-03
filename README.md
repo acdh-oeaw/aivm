@@ -158,7 +158,7 @@ start vm
 incus start aivm
 ```
 
-wait a few seonds (roughly 5-10), and enter as `agent`, an unprivileged user.
+wait a few seconds (roughly 5-10), and enter as `agent`, an unprivileged user.
 ```
 incus exec aivm -- bash
 ```
