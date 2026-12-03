@@ -83,14 +83,19 @@ verify that you see the VM 'aivm'
 wsl --list
 ```
 
-start and enter
+start and enter as `agent`, an unprivileged user.
 ```
 wsl -d aivm
 ```
-This logs you in as `agent`, an unprivileged user. For a root shell instead (e.g. to edit
-`/etc/nixos` by hand)
+
+For a root shell
 ```
 wsl -d aivm -u root
+```
+
+To leave
+```
+exit # or ctrl-d
 ```
 
 After leaving the VM, to shut down
@@ -103,9 +108,9 @@ To delete a VM
 wsl --unregister aivm
 ```
 
-This setup aims to be as minimalistic as possible regarding the virtualization itself. Most
-configuration happens inside the controlled VM with nix. For more information on how to use WSL, ask
-your agent or see the documentation.
+This setup aims to be as minimalistic as possible regarding the virtualization and build process
+itself. Most configuration happens inside the controlled VM with nix. For more information on how to
+use WSL, ask your agent or see the documentation.
 
 ## linux
 
@@ -137,12 +142,13 @@ start vm
 incus start aivm
 ```
 
-wait a few seonds (roughly 5-10)
+wait a few seonds (roughly 5-10), and enter as `agent`, an unprivileged user.
 ```
 incus exec aivm -- bash
 ```
-This logs you in as `agent`, an unprivileged user. For a root shell instead (e.g. to edit
-`/etc/nixos` by hand), simply exit the first shell and you will be dropped into a root shell
+
+For a root shell, simply exit the first shell and you will be dropped into a root shell. To exit the
+first and second shell
 ```
 exit # or ctrl-d
 ```
@@ -162,9 +168,9 @@ To delete a VM
 incus delete aivm
 ```
 
-This setup aims to be as minimalistic as possible regarding the virtualization itself. Most
-configuration happens inside the controlled VM with nix. For more information on how to use incus,
-ask your agent or see the documentation.
+This setup aims to be as minimalistic as possible regarding the virtualization and build process
+itself. Most configuration happens inside the controlled VM with nix. For more information on how to
+use incus, ask your agent or see the documentation.
 
 # usage inside the VM
 
@@ -236,7 +242,7 @@ CLAUDE_CODE_OAUTH_TOKEN=<INSERT_TOKEN_HERE>
 
 # how to build and adapt a VM
 
-Pull this repo and its submodules
+Pull this repo **and its submodules**
 
 ```
 git clone --recurse-submodules https://github.com/acdh-oeaw/aivm.git
