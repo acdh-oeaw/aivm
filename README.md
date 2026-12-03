@@ -11,7 +11,7 @@ Convenient sandboxed AI agents, tools included and forking friendly.
   - [linux](#linux)
 - [usage inside the VM](#usage-inside-the-vm)
 - [authentication](#authentication)
-  - [Injecting vars into a pre-existing and running VM](#injecting-vars-into-a-pre-existing-and-running-VM)
+  - [Injecting vars into a pre-existing and running VM](#injecting-vars-into-a-pre-existing-and-running-vm)
   - [Injecting vars during building](#injecting-vars-during-building)
 - [how to build and adapt a VM](#how-to-build-and-adapt-a-vm)
   - [windows](#windows-1)
