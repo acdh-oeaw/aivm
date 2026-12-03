@@ -17,6 +17,7 @@ Securely sandboxed AI agents, tools included and forking friendly.
   - [windows](#windows-1)
   - [linux](#linux-1)
   - [nix configs](#nix-configs)
+  - [customize](#customize)
 
 # Introduction
 
@@ -263,4 +264,12 @@ scripts [./scripts/linux/copy_to_custom.sh](./scripts/linux/copy_to_custom.sh) a
 [./scripts/win_win_ai_lab/copy_to_custom.bat](./scripts/win_win_ai_lab/copy_to_custom.bat). The
 respective submodules are embedded as upstream repo for the variants into their `/etc/nixos`
 folders, where updates are pulled on every startup.
+
+## customize
+
+If you want to customize the VM yourself, fork this repo and the respective submodule for your host.
+Then change the var `UPDATE_REPO` in the build script pointing to your forked nix config repo.
+
+You may also only change the repo remote in an imported VM without building, by entering as root
+into the VM and changing the remote of the local repo at `/etc/nixos`.
 
