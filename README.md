@@ -5,31 +5,17 @@ Securely sandboxed AI agents, tools included and forking friendly.
 
 ## Table of Contents
 
-- [integrate authentication tokens with environment variables](#integrate-authentication-tokens-with-environment-variables)
-- [agent configuration](#agent-configuration)
-- [linux](#linux)
-  - [how to load a pre-built VM #TODO](#how-to-load-a-pre-built-vm-todo)
-  - [how to build yourself](#how-to-build-yourself)
-  - [how to run](#how-to-run)
-- [windows (no gpu / local inference)](#windows-no-gpu--local-inference)
-  - [how to load a pre-built VM #TODO](#how-to-load-a-pre-built-vm-todo-1)
-  - [how to build yourself](#how-to-build-yourself-1)
-  - [how to run](#how-to-run-1)
-- [windows (gpu / local inference, foremost AI lab PCs) #TODO](#windows-gpu--local-inference-foremost-ai-lab-pcs-todo)
-  - [how to load a pre-built VM](#how-to-load-a-pre-built-vm)
-  - [how to build yourself](#how-to-build-yourself-2)
-  - [how to run](#how-to-run-2)
-- [how to use the VM](#how-to-use-the-vm)
+\#TODO
 
 ## Introduction
 
 Sandboxing agentic AI provides both efficiency and safety, as the agent has all the tools and
 permissions available to carry out its task, while being locked inside a virtual machine, decoupled
 from the host computer. **This does not mean that no damage can be done. The human user is
-responsible for all agent's actions.**
+still responsible for all agent's actions.**
 
-This repo builds the VM with its dependencies, wires up automatic updating, and allows for custom
-modification. The linux distro running as the guest OS was decided to be
+This repo builds the VM with its dependencies, wires up automatic updating, and allows for
+customization. The linux distro running as the guest OS was decided to be
 [NixOS](https://nixos.org/), since that allows for declarative provisioning, git versioning and
 collaboration.
 
@@ -43,7 +29,7 @@ There are currently three variants:
 
 Repo structure:
 - [./scripts/](./scripts/): contains the build and helper scripts for setting up a VM
-- [./nix/](./nix/): submodules, each containing only nix configuration files, being loaded into
+- [./nix/](./nix/): git submodules, each containing only nix configuration files, being loaded into
   `/etc/nixos` of a VM and configuring it declaratively. Note that the single source of truth for
 all configs is in [./nix/all/](./nix/all/) and copied into the respective submodules from there.
 
@@ -56,7 +42,7 @@ updates yourself.
 
 ## windows
 
-Open a command prompt and type `wsl --version`. If you see no error messages, you're good to go. If
+Open a terminal and type `wsl --version`. If you see no error messages, you're good to go. If
 not, enable WSL: https://learn.microsoft.com/en-us/windows/wsl/install or ask our admins.
 
 \# TODO: download
@@ -70,7 +56,7 @@ start and enter
 ```
 wsl -d aivm
 ```
-This lands you on `agent`, an unprivileged user. For a root shell instead (e.g. to edit
+This logs you in as `agent`, an unprivileged user. For a root shell instead (e.g. to edit
 `/etc/nixos` by hand), do
 ```
 wsl -d aivm -u root
@@ -106,10 +92,10 @@ wait a few seonds (roughly 10-20)
 ```
 incus exec aivm -- bash
 ```
-This lands you on `agent`, an unprivileged user. For a root shell instead (e.g. to edit
-`/etc/nixos` by hand), do
+This logs you in as `agent`, an unprivileged user. For a root shell instead (e.g. to edit
+`/etc/nixos` by hand), simply exit the first shell and you will be dropped into a root shell
 ```
-incus exec aivm --env AIVM_ROOT_SHELL=1 -- bash
+exit # or ctrl-d
 ```
 
 After leaving the VM, to shut down, do
@@ -127,6 +113,30 @@ To delete a VM, do
 incus delete aivm
 ```
 
+# usage inside the VM
+
+Three pre-defined agents are available, to launch one, run either `claude`, `opencode`, or `pi`.
+
+**For questions on the usage of the agent and of the VM, it's best to ask the agent directly.**
+
+By default, the folder at `/mnt/aivm/` is the only shared folder which is connected to the host OS
+and is your primary mean of working with this VM on your own files (with a folder created under
+`C:\Users\<YOUR_USER>\aivm` on windows, and `~/aivm` on linux). Note that due to security concerns,
+only this folder should be shared. This has the downside that you need to move the data you're
+working on, into this folder and out of it again. Also note, that on windows hosts, the shared
+folder can introduce heavy io penalties, making reading and writing files slow (roughly two digit
+magnitude slower), especially if you're dealing with many small files. If slow file operations are a
+concern, you might want to move your data processing into the VM entirely, and importing and
+exporting data via git to a remote repo.
+
+Notable available tools by default:
+- uv, python
+- npm
+- podman, distrobox
+
+Exiting the VM is done by typing `exit` or pressing `ctrl-d` (on linux hosts do this twice as the
+second shell is automatically root).
+
 # authentication
 
 Authentication with claude code can be done by simpling starting `claude` and following the
@@ -137,7 +147,7 @@ provider requires it. Currently this VM supports DH Infra and claude code tokens
 inside the VM with the environment variables `DHINFRA_API_KEY` and `CLAUDE_CODE_OAUTH_TOKEN`. You
 can set them in one of the two following ways.
 
-## Inject into a pre-existing and running VW:
+## Injecting vars into a pre-existing and running VW:
 
 inside the VM, regardless of host:
 ```
@@ -154,12 +164,13 @@ On a linux host, outside of the VM:
 incus exec aivm -- bash -lc "echo 'export DHINFRA_API_KEY=<INSERT_TOKEN_HERE>' >> /home/agent/.profile"
 ```
 
-## Injecting during building
+## Injecting vars during building
 
 If you build yourself, you may either set and export them as environment variables on your host,
 before building (e.g. on linux `export DHINFRA_API_KEY`, on windows `$env:DHINFRA_API_KEY =
-<INSERT_TOKEN_HERE>`) or create a env file at `scripts/.env` (loaded by the build script, template
-available at [./scripts/.env-template](./scripts/.env-template)) with content like this:
+<INSERT_TOKEN_HERE>`) or create a env file at `scripts/.env` (automatically loaded by the build
+script, template available at [./scripts/.env-template](./scripts/.env-template)) with content like
+this:
 
 ```
 DHINFRA_API_KEY=<INSERT_TOKEN_HERE>
@@ -167,28 +178,6 @@ CLAUDE_CODE_OAUTH_TOKEN=<INSERT_TOKEN_HERE>
 ```
 
 **Don't save credentials in a different file and don't commit them!**
-
-# usage inside the VM
-
-Three pre-defined agents are available, to launch one, run either `claude`, `opencode`, or `pi`.
-
-**For the usage of the agent and of the VM, it's advised to ask the agent directly.**
-
-By default, the folder at `/mnt/aivm/` is the only shared folder which is connected to the host OS
-and is your primary mean of working with this VM on your own files (with a folder created under
-`C:\Users\<YOUR_USER>\aivm` on windows, and `~/aivm` on linux). Note that due to security concerns,
-only this folder should be shared. This means that you need to move the data you're working on, into
-this folder and out of it again. Also note, that on windows hosts, the shared folder can introduce
-heavy io penalties, making reading and writing files very slow (roughly two digit magnitute slower).
-If slow file operations are a concern, you might want to move your data processing into the VM
-entirely, and importing and exporting data via git to a remote repo.
-
-Notable available tools by default:
-- uv, python
-- npm
-- podman, distrobox
-
-Exiting the VM is done by typing `exit` or pressing `ctrl-d`.
 
 # how to build and adapt a VM
 
@@ -227,4 +216,19 @@ cd scripts/linux/
 ```
 
 This script creates a shared folder on the host at `~/aivm` and is mounted into the VM at `/mnt/aivm`
+
+
+## nix configs
+
+As much as possible is defined through the nix files under [./nix/all/](./nix/all/), while some
+details and pre-boot configurations are happening in the build scripts
+[./scripts/linux/build.sh](./scripts/linux/build.sh) and
+[./scripts/win_win_ai_lab/build_win_win_ai_lab.bat](./scripts/win_win_ai_lab/build_win_win_ai_lab.bat).
+The nix files have suffixes indicating which hosts they belong to, e.g. `-linux` relates to linux
+hosts, while `-win-win-ai-lab` relates to bot windows variants. Files without a suffix are used by
+all three variants. After modifications, the files are copied over into the submodules with helper
+scripts [./scripts/linux/copy_to_custom.sh](./scripts/linux/copy_to_custom.sh) and
+[./scripts/win_win_ai_lab/copy_to_custom.bat](./scripts/win_win_ai_lab/copy_to_custom.bat). The
+respective submodules are embedded as upstream repo for the variants into their `/etc/nixos`
+folders, where updates are pulled on every startup.
 
