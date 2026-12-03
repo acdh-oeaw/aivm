@@ -57,7 +57,7 @@ updates yourself.
 Open a terminal and type `wsl --version`. If you see no error messages, you're good to go. If
 not, enable WSL: https://learn.microsoft.com/en-us/windows/wsl/install or ask our admins.
 
-The currently built image resides at 
+The currently built image resides at https://oeawcloud.oeaw.ac.at/index.php/s/fze8BJixKYXLjFL
 
 To download:
 
@@ -111,7 +111,7 @@ your agent or see the documentation.
 
 prerequisite: have incus installed: https://linuxcontainers.org/incus/docs/main/installing/#installing
 
-The currently built image resides at https://oeawcloud.oeaw.ac.at/index.php/s/b3kWTGRgrpt2sPR 
+The currently built image resides at https://oeawcloud.oeaw.ac.at/index.php/s/jsjkRarXL6RYtMt
 
 To download:
 ```
