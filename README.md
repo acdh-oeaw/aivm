@@ -34,7 +34,7 @@ collaboration.
 There are currently three variants:
 - 'linux': for linux hosts, virtualization carried out by
   [incus](https://linuxcontainers.org/incus/introduction/)
-- 'win': for regular windows host, virtualization carried out by Windows' native
+- 'win': for regular windows hosts, virtualization carried out by Windows' native
   [WSL2](https://learn.microsoft.com/en-us/windows/wsl/about)
 - 'win_ai_lab': for the windows hosts in the AI lab, mostly identical to the 'win' variant, but with
   added GPU and llama support for local inference.
@@ -69,17 +69,17 @@ start and enter
 wsl -d aivm
 ```
 This logs you in as `agent`, an unprivileged user. For a root shell instead (e.g. to edit
-`/etc/nixos` by hand), do
+`/etc/nixos` by hand)
 ```
 wsl -d aivm -u root
 ```
 
-After leaving the VM, to shut down, do
+After leaving the VM, to shut down
 ```
 wsl --terminate aivm
 ```
 
-To delete a VM, do
+To delete a VM
 ```
 wsl --unregister aivm
 ```
