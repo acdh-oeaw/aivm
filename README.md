@@ -71,7 +71,8 @@ install
 wsl --install --from-file .\aivm.wsl --name aivm --no-launch
 ```
 
-Download and run script to define the shared Folder
+Download and run this script to create a shared folder (On your host under
+`C:\Users\<YOUR_USER>\aivm`)
 
 ```
 curl.exe -fsSLo "$env:TEMP\mount_aivm.bat" https://raw.githubusercontent.com/acdh-oeaw/aivm/main/scripts/win_win_ai_lab/mount_aivm.bat; & "$env:TEMP\mount_aivm.bat"
