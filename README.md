@@ -239,7 +239,7 @@ CLAUDE_CODE_OAUTH_TOKEN=<INSERT_TOKEN_HERE>
 Pull this repo and its submodules
 
 ```
-git clone --recurse-submodules https://github.com/acdh-oeaw/aivm-builder.git
+git clone --recurse-submodules https://github.com/acdh-oeaw/aivm.git
 cd aivm
 ```
 
