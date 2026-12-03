@@ -153,7 +153,9 @@ ask your agent or see the documentation.
 
 Three pre-defined agents are available, to launch one, run either `claude`, `opencode`, or `pi`.
 
-**For questions on the usage of the agent and of the VM, it's best to ask the agent directly.**
+**For questions on the usage of the agent and of the VM, it's best to ask the agent directly.
+Necessary context information on the VM setup has been provided to the agent with hard-coded
+instructions**
 
 By default, the folder at `/mnt/aivm/` is the only shared folder which is connected to the host OS
 and is your primary mean of working with this VM on your own files (with a folder created under
