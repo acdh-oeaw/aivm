@@ -1,5 +1,7 @@
 #!/bin/bash
 
+# EXPERIMENTAL !!
+
 BASE_VM="aivm"
 
 if [[ -f .aivm ]]; then
