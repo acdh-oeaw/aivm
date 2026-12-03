@@ -72,11 +72,31 @@ To delete a VM, do
 wsl --unregister aivm
 ```
 
+This setup aims to be as minimalistic as possible regarding the virtualization itself. Most
+configuration happens inside the controlled VM with nix. For more information on how to use WSL, ask
+your agent or see the documentation.
+
 ## linux
 
-prerequisite inucs: https://linuxcontainers.org/incus/docs/main/installing/#installing
+prerequisite: have incus installed: https://linuxcontainers.org/incus/docs/main/installing/#installing
 
-\# TODO: download
+The currently built image resides at https://oeawcloud.oeaw.ac.at/index.php/s/b3kWTGRgrpt2sPR 
+
+To download:
+```
+curl -L -o aivm.tar.xz https://oeawcloud.oeaw.ac.at/public.php/dav/files/jsjkRarXL6RYtMt
+```
+
+import
+```
+incus import aivm.tar.xz aivm
+```
+
+add shared folder
+```
+mkdir ~/aivm
+incus config device add aivm share disk source=~/aivm path=/mnt/aivm/
+```
 
 verify that you see the VM 'aivm'
 ```
@@ -98,20 +118,24 @@ This logs you in as `agent`, an unprivileged user. For a root shell instead (e.g
 exit # or ctrl-d
 ```
 
-After leaving the VM, to shut down, do
+After leaving the VM, to shut down
 ```
 incus stop aivm
 ```
 
-If you want to create a copy, do
+If you want to create a copy
 ```
 incus copy aivm aivm-copy
 ```
 
-To delete a VM, do
+To delete a VM
 ```
 incus delete aivm
 ```
+
+This setup aims to be as minimalistic as possible regarding the virtualization itself. Most
+configuration happens inside the controlled VM with nix. For more information on how to use incus,
+ask your agent or see the documentation.
 
 # usage inside the VM
 
