@@ -87,11 +87,14 @@ repo's nix/all/ as the human.
 **Agent vs root is shared; everything else is variant-specific and security-relevant.**
 `nix/all/user-separation.nix` makes `agent` an unprivileged user with no way to root (no
 sudo/doas/su, no wheel, no docker group) on every variant; `linux-isolation.nix` and
-`windows-isolation-win-win-ai-lab.nix` import it and add how root stays reachable despite
+`wsl-isolation-win-win-ai-lab.nix` import it and add how root stays reachable despite
 that, variant-specific since Incus and WSL have no common mechanism for it. On
-`win`/`win_ai_lab`, `windows-isolation-win-win-ai-lab.nix` additionally restricts access to
+`win`/`win_ai_lab`, `wsl-isolation-win-win-ai-lab.nix` additionally restricts access to
 Windows and the LAN: interop disabled, Windows drives root-only, nftables rules, DNS
-pinned. Its header documents the reasoning, the manual verification steps, and the gaps it
+pinned. The only Windows folders the agent can reach are the ones listed in the root-owned
+`/var/lib/aivm/mounts`, which the build script writes for the host it runs on and a boot
+service mounts; host-specific paths are deliberately kept out of the Nix config, so it
+evaluates the same on every Windows machine. Its header documents the reasoning, the manual verification steps, and the gaps it
 does not close. Read it before modifying it; several settings appear redundant but are not.
 
 For the file-by-file breakdown of an installed WSL system and its first-time setup

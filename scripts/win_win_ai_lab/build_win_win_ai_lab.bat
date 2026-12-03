@@ -109,17 +109,31 @@ if errorlevel 1 (
     exit /b 1
 )
 
-:: Windows folder shared read/write with the user "agent" (mounted at /mnt/aivm).
-:: windows-isolation-win-win-ai-lab.nix reads its Windows path from /etc/nixos/aivm-path.
-:: chcp 65001 above makes this a plain UTF-8 write, no BOM, keeping non-ASCII names intact.
+:: Windows folders shared read/write with the user "agent". They depend on this host,
+:: so they are not in the Nix config: wsl-isolation-win-win-ai-lab.nix mounts whatever
+:: /var/lib/aivm/mounts lists ("<mount point> <Windows path>" per line) at every boot.
+:: To change them later, edit that file as root and restart the distro.
+::   /mnt/aivm  %USERPROFILE%\aivm, the agent's workspace (created if missing)
+::   /mnt/d     D:, only if this host has one (gpu-llama-win-ai-lab.nix loads its
+::              model from there)
+:: The lines go through a temp file, written with delayed expansion: the path may hold
+:: characters cmd would otherwise parse (& ) ^). chcp 65001 above keeps non-ASCII names
+:: intact as UTF-8; the CRs of cmd's line endings are stripped at boot.
 set "AIVMDIR=%USERPROFILE%\aivm"
 if not exist "%AIVMDIR%" mkdir "%AIVMDIR%"
-echo Writing /etc/nixos/aivm-path (%AIVMDIR%) ...
-echo %AIVMDIR%| wsl.exe -d %DISTRONAME% -u root -- tee /etc/nixos/aivm-path >nul
+set "MOUNTLIST=%DIR%\mounts"
+setlocal EnableDelayedExpansion
+> "!MOUNTLIST!" echo(/mnt/aivm !AIVMDIR!
+if exist D:\ >> "!MOUNTLIST!" echo(/mnt/d D:
+endlocal
+echo Writing /var/lib/aivm/mounts:
+type "%MOUNTLIST%"
+wsl.exe -d %DISTRONAME% -u root -- sh -c "mkdir -p /var/lib/aivm && cat > /var/lib/aivm/mounts" < "%MOUNTLIST%"
 if errorlevel 1 (
-    echo ERROR: writing aivm-path failed.
+    echo ERROR: writing the mount list failed.
     exit /b 1
 )
+del /q "%MOUNTLIST%"
 
 :: nixos-unstable channel: agents.nix takes OpenCode from it
 :: (the 26.05 one segfaults).
