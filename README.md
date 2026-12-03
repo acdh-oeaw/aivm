@@ -6,16 +6,19 @@ Convenient sandboxed AI agents, tools included and forking friendly.
 ## Table of Contents
 
 - [Introduction](#introduction)
-- [How to use a pre-built VM](#how-to-use-a-pre-built-vm)
+- [prerequisites](#prerequisites)
   - [windows](#windows)
   - [linux](#linux)
+- [How to use a pre-built VM](#how-to-use-a-pre-built-vm)
+  - [windows](#windows-1)
+  - [linux](#linux-1)
 - [usage inside the VM](#usage-inside-the-vm)
 - [authentication](#authentication)
   - [Injecting vars into a pre-existing and running VM](#injecting-vars-into-a-pre-existing-and-running-vm)
   - [Injecting vars during building](#injecting-vars-during-building)
 - [how to build and adapt a VM](#how-to-build-and-adapt-a-vm)
-  - [windows](#windows-1)
-  - [linux](#linux-1)
+  - [windows](#windows-2)
+  - [linux](#linux-2)
   - [nix configs](#nix-configs)
   - [customize](#customize)
 
