@@ -59,21 +59,18 @@ not, enable WSL: https://learn.microsoft.com/en-us/windows/wsl/install or ask ou
 
 The currently built image resides at https://oeawcloud.oeaw.ac.at/index.php/s/fze8BJixKYXLjFL
 
-To download:
-
+To download
 ```
 curl.exe -L -o aivm.wsl https://oeawcloud.oeaw.ac.at/public.php/dav/files/fze8BJixKYXLjFL
 ```
 
 install 
-
 ```
 wsl --install --from-file aivm.wsl --name aivm --no-launch
 ```
 
 Download and run this script to create a shared folder (On your host under
 `C:\Users\<YOUR_USER>\aivm`)
-
 ```
 curl.exe -fsSLo "$env:TEMP\mount_aivm.bat" https://raw.githubusercontent.com/acdh-oeaw/aivm/main/scripts/win_win_ai_lab/mount_aivm.bat; & "$env:TEMP\mount_aivm.bat"
 ```
@@ -212,19 +209,19 @@ provider requires it. Currently this VM supports DH Infra and claude code tokens
 inside the VM with the environment variables `DHINFRA_API_KEY` and `CLAUDE_CODE_OAUTH_TOKEN`. You
 can set them in one of the two following ways.
 
-## Injecting vars into a pre-existing and running VM:
+## Injecting vars into a pre-existing and running VM
 
-inside the VM, regardless of host:
+inside the VM, regardless of host
 ```
 echo 'export DHINFRA_API_KEY=<INSERT_TOKEN_HERE>' >> /home/agent/.profile
 ```
 
-On a windows host, outside of the VM:
+On a windows host, outside of the VM
 ```
 wsl -d aivm -- sh -c "echo 'export DHINFRA_API_KEY=<INSERT_TOKEN_HERE>' >> /home/agent/.profile"
 ```
 
-On a linux host, outside of the VM:
+On a linux host, outside of the VM
 ```
 incus exec aivm -- bash -lc "echo 'export DHINFRA_API_KEY=<INSERT_TOKEN_HERE>' >> /home/agent/.profile"
 ```
@@ -255,23 +252,23 @@ cd aivm
 
 ## windows
 
-For 'win':
+For 'win'
 ```
 cd scripts\win\
 ```
 
-For 'win_ai_lab':
+For 'win_ai_lab'
 ```
 cd scripts\win_ai_lab\
 ```
 
-Then:
+Then
 ```
 .\build.bat
 ```
 
 This script creates a shared folder on the host at `C:\Users\<YOUR_USER>\aivm` and is mounted into 
-the VM at `/mnt/aivm`. If the host has a `D:` drive, it is mounted at `/mnt/d` as well.
+the VM at `/mnt/aivm`. In the case of the AI lab PCs, the d drive is mounted at `/mnt/d` too.
 
 The shared folders are listed in `/var/lib/aivm/mounts` inside the VM, one per line as
 `<mount point> <Windows path>`, and mounted on every start. To share a different or an
