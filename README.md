@@ -5,9 +5,20 @@ Securely sandboxed AI agents, tools included and forking friendly.
 
 ## Table of Contents
 
-\#TODO
+- [Introduction](#introduction)
+- [How to use a pre-built VM](#how-to-use-a-pre-built-vm)
+  - [windows](#windows)
+  - [linux](#linux)
+- [usage inside the VM](#usage-inside-the-vm)
+- [authentication](#authentication)
+  - [Injecting vars into a pre-existing and running VW](#injecting-vars-into-a-pre-existing-and-running-vw)
+  - [Injecting vars during building](#injecting-vars-during-building)
+- [how to build and adapt a VM](#how-to-build-and-adapt-a-vm)
+  - [windows](#windows-1)
+  - [linux](#linux-1)
+  - [nix configs](#nix-configs)
 
-## Introduction
+# Introduction
 
 Sandboxing agentic AI provides both efficiency and safety, as the agent has all the tools and
 permissions available to carry out its task, while being locked inside a virtual machine, decoupled
@@ -45,7 +56,7 @@ updates yourself.
 Open a terminal and type `wsl --version`. If you see no error messages, you're good to go. If
 not, enable WSL: https://learn.microsoft.com/en-us/windows/wsl/install or ask our admins.
 
-\# TODO: download
+\#TODO: download
 
 verify that you see the VM 'aivm'
 ```
@@ -210,8 +221,6 @@ git clone https://github.com/acdh-oeaw/aivm-builder.git
 cd aivm
 ```
 
-\#TODO: submodules and /etc/nixos
-
 ## windows
 
 For 'win':
@@ -240,7 +249,6 @@ cd scripts/linux/
 ```
 
 This script creates a shared folder on the host at `~/aivm` and is mounted into the VM at `/mnt/aivm`
-
 
 ## nix configs
 
