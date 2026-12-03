@@ -52,7 +52,7 @@ updates yourself.
 
 # prerequisites
 
-## windows WSL
+## windows
 
 Open a terminal and type `wsl --version`. If you see no error messages, you're good to go. If
 not, enable WSL: https://learn.microsoft.com/en-us/windows/wsl/install .
