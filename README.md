@@ -1,7 +1,7 @@
 
 # AIVM 
 
-Securely sandboxed AI agents, tools included and forking friendly.
+Convenient sandboxed AI agents, tools included and forking friendly.
 
 ## Table of Contents
 
