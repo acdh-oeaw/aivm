@@ -21,6 +21,8 @@ Convenient sandboxed AI agents, tools included and forking friendly.
   - [linux](#linux-2)
   - [nix configs](#nix-configs)
   - [customize](#customize)
+    - [forking only the nix repo](#forking-only-the-nix-repo)
+    - [forking this build repo](#forking-this-build-repo)
 
 # Introduction
 
@@ -319,9 +321,58 @@ folders, where updates are pulled on every startup.
 
 ## customize
 
-If you want to customize the VM yourself, fork this repo and the respective submodule for your host.
-Then change the var `UPDATE_REPO` in the build script pointing to your forked nix config repo.
+You can customize an AIVM in two ways: by forking the nix repo and pointing your VM's local repo to
+it, or by forking this builder repo here and customizing the build process itself. 
 
-You may also only change the repo remote in an imported VM without building, by entering as root
-into the VM and changing the remote of the local repo at `/etc/nixos`.
+### forking only the nix repo
+
+This works indepdently of the host and is the easier method. 
+
+Fork the respective nix repo, e.g. from https://github.com/acdh-oeaw/aivm-nix-linux to
+https://github.com/SteffRhes/aivm-nix-linux-test-fork
+
+Enter your VM as root and point your local repo to it
+```
+cd /etc/nixos
+git remote set-url origin https://github.com/SteffRhes/aivm-nix-linux-test-fork
+```
+
+And then modify the repo to your mind's content and pull in if needed from upstream.
+
+### forking this build repo
+
+This requires a few more steps due to the use of git submodules. You will need to fork both this
+parent repo as well as the nix submdoule, and then point your parent repo at the correct forked
+submodule.
+
+E.g. assuming you have forked parent under https://github.com/SteffRhes/aivm-test-fork/ and only the
+linux one under https://github.com/SteffRhes/aivm-nix-linux-test-fork
+
+In your parent repo fork, remove all current submodules
+```
+git submodule deinit nix/linux nix/win nix/win_ai_lab
+git rm nix/linux nix/win nix/win_ai_lab
+git commit -m "remove submodules"
+```
+
+Point your parent to your new forked submodule. Note that because it will have the same local path,
+`--force` and `git sync` will be required.
+```
+git submodule add https://github.com/SteffRhes/aivm-nix-linux-test-fork.git nix/linux
+git submodule sync nix/linux/
+```
+
+A quirk of submodules is that at `add` time, their `HEAD` is fixed to the respective commit, so
+you'll need to set it back to the branch explicitely
+
+```
+cd nix/linux
+git checkout main
+```
+
+After this, you'll also need the change the variable in the builder scripts which inject the
+respective remote into the VM during build. This is `UPDATE_REPO` in
+[./scripts/linux/build.sh](./scripts/linux/build.sh) and
+[./scripts/win_win_ai_lab/build_win_win_ai_lab.bat](./scripts/win_win_ai_lab/build_win_win_ai_lab.bat)
+respectively.
 
