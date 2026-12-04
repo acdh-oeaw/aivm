@@ -13,7 +13,7 @@ Convenient sandboxed AI agents, tools included and forking friendly.
   - [windows](#windows-1)
   - [linux](#linux-1)
 - [usage inside the VM](#usage-inside-the-vm)
-- [authentication](#authentication)
+- [LLM API authentication](#llm-api-authentication)
   - [Injecting vars into a pre-existing and running VM](#injecting-vars-into-a-pre-existing-and-running-vm)
   - [Injecting vars during building](#injecting-vars-during-building)
 - [how to build and adapt a VM](#how-to-build-and-adapt-a-vm)
@@ -218,7 +218,7 @@ clean `git pull` on startup if tracked files were modified. Thus, live modificat
 are best understood as merely experimental, and if persistent customization is desired, please refer
 to the section [customize](#customize).
 
-# authentication
+# LLM API authentication
 
 Authentication with claude code can be done by simpling starting `claude` and following the
 instructions.
