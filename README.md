@@ -337,7 +337,7 @@ cd /etc/nixos
 git remote set-url origin https://github.com/SteffRhes/aivm-nix-linux-test-fork
 ```
 
-And then modify the repo to how you see fit and pull in if needed from upstream.
+And then modify the repo how you see fit and pull in if needed from upstream.
 
 ### forking this build repo
 
