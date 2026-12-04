@@ -59,8 +59,9 @@ updates yourself.
 
 ## windows
 
-Open a terminal and type `wsl --version`. If you see no error messages, you're good to go. If
-not, enable WSL: https://learn.microsoft.com/en-us/windows/wsl/install .
+The hypervisor on Windows is WSL. Open a terminal and type `wsl --version`. If you see no error
+messages, you're good to go. If not, enable WSL:
+https://learn.microsoft.com/en-us/windows/wsl/install .
 
 If you get an error message like `WslRegisterDistribution failed with error: 0x80370102` or `WSL2 is
 unable to start since virtualization is not enabled on this machine.`, you'll need to enable
@@ -70,7 +71,7 @@ If you have trouble, ask our admins.
 
 ## linux
 
-install incus by following the instructions at:
+The hypervisor on Linux is incus. Install it by following the instructions at:
 https://linuxcontainers.org/incus/docs/main/installing/#installing 
 
 Usually you'll need to do `incus admin init`. Also, it is recommended to set up incus in a non-root
