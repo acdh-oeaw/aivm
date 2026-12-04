@@ -369,6 +369,7 @@ Point your parent to your new forked submodule. Note that because it will have t
 ```
 git submodule add --force https://github.com/SteffRhes/aivm-nix-linux-test-fork.git nix/linux
 git submodule sync nix/linux/
+git commit -m "add forked submodule"
 ```
 
 A quirk of submodules is that at `add` time, their `HEAD` is fixed to the respective commit, so
