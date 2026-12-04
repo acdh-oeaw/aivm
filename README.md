@@ -84,19 +84,15 @@ way and use BTRFS as storage backed for automatic deduplication.
 
 The currently built image resides at https://oeawcloud.oeaw.ac.at/index.php/s/fze8BJixKYXLjFL
 
-To download
+lazy oneliner in powershell (downloads the image, imports it, sets up shared folder `C:\Users\<YOUR_USER>\aivm`)
+```
+irm https://raw.githubusercontent.com/acdh-oeaw/aivm/refs/heads/main/scripts/win/install_prebuilt.ps1 | iex
+```
+
+non-lazy, step by step
 ```
 curl.exe -L -o aivm.wsl https://oeawcloud.oeaw.ac.at/public.php/dav/files/fze8BJixKYXLjFL
-```
-
-install 
-```
 wsl --install --from-file aivm.wsl --name aivm --no-launch
-```
-
-Download and run this script to create a shared folder (On your host under
-`C:\Users\<YOUR_USER>\aivm`)
-```
 curl.exe -fsSLo "$env:TEMP\mount_aivm.bat" https://raw.githubusercontent.com/acdh-oeaw/aivm/main/scripts/win_win_ai_lab/mount_aivm.bat; & "$env:TEMP\mount_aivm.bat"
 ```
 
