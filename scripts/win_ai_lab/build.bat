@@ -18,5 +18,16 @@ set "REBUILD_OPTS=--option extra-substituters https://cache.nixos-cuda.org --opt
 set "MOUNT_AIVM=1"
 set "PASS_ENV=1"
 
+set "DISTRONAME=aivm"
+
 call "%~dp0..\win_win_ai_lab\build_win_win_ai_lab.bat"
-exit /b %errorlevel%
+if errorlevel 1 exit /b 1
+
+:: gpu-llama-win-ai-lab.nix mounts D: at /mnt/d (the model is there) with nofail, so a
+:: host without D: still boots; fail the build here instead of at the first `oc`.
+wsl.exe -d %DISTRONAME% -u root -- mountpoint -q /mnt/d
+if errorlevel 1 (
+    echo ERROR: D: is not mounted at /mnt/d; does this host have a D: drive?
+    exit /b 1
+)
+exit /b 0
