@@ -322,8 +322,8 @@ folders, where updates are pulled on every startup.
 
 ## customize
 
-You can customize an AIVM in two ways: by forking the nix repo and pointing your VM's local repo to
-it, or by forking this builder repo here and customizing the build process itself. 
+You can customize an AIVM in two ways: by forking the nix repo and pointing the local repo inside
+your VM to it, or by forking this builder repo here and customizing the build process itself. 
 
 ### forking only the nix repo
 
