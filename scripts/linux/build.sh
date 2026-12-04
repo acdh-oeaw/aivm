@@ -32,7 +32,7 @@ incus file pull "$BASE_VM"/etc/nixos/configuration.nix ../../nix/original/linux/
 incus file pull "$BASE_VM"/etc/nixos/incus.nix ../../nix/original/linux/
 incus file push ../../nix/linux/* "$BASE_VM"/etc/nixos/
 incus exec "$BASE_VM" -- bash -lc 'nixos-rebuild switch'
-incus exec "$BASE_VM" -- bash -lc "cd /etc/nixos/ && git init -b main && git remote add origin ${UPDATE_REPO}"
+incus exec "$BASE_VM" -- bash -lc "cd /etc/nixos/ && git init -b main && git remote add origin ${UPDATE_REPO} && git fetch origin main && git reset origin/main"
 incus exec "$BASE_VM" -- bash -lc "echo 'export DHINFRA_API_KEY=$DHINFRA_API_KEY' >> /home/agent/.profile"
 incus exec "$BASE_VM" -- bash -lc "echo 'export CLAUDE_CODE_OAUTH_TOKEN=$CLAUDE_CODE_OAUTH_TOKEN' >> /home/agent/.profile"
 
