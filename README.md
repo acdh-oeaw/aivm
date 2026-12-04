@@ -367,7 +367,7 @@ git commit -m "remove submodules"
 Point your parent to your new forked submodule. Note that because it will have the same local path,
 `--force` and `git sync` will be required.
 ```
-git submodule add https://github.com/SteffRhes/aivm-nix-linux-test-fork.git nix/linux
+git submodule add --force https://github.com/SteffRhes/aivm-nix-linux-test-fork.git nix/linux
 git submodule sync nix/linux/
 ```
 
