@@ -84,16 +84,19 @@ way and use BTRFS as storage backed for automatic deduplication.
 
 The currently built image resides at https://oeawcloud.oeaw.ac.at/index.php/s/fze8BJixKYXLjFL
 
-lazy oneliner in powershell (downloads the image, imports it, sets up shared folder `C:\Users\<YOUR_USER>\aivm`)
+lazy one-liner in powershell (downloads the image, imports it, sets up shared folder `C:\Users\<YOUR_USER>\aivm`)
 ```
 irm https://raw.githubusercontent.com/acdh-oeaw/aivm/refs/heads/main/scripts/win/install_prebuilt.ps1 | iex
 ```
 
 non-lazy, step by step
 ```
-curl.exe -L -o aivm.wsl https://oeawcloud.oeaw.ac.at/public.php/dav/files/fze8BJixKYXLjFL
-wsl --install --from-file aivm.wsl --name aivm --no-launch
-curl.exe -fsSLo "$env:TEMP\mount_aivm.bat" https://raw.githubusercontent.com/acdh-oeaw/aivm/main/scripts/win_win_ai_lab/mount_aivm.bat; & "$env:TEMP\mount_aivm.bat"
+curl.exe -L -o $env:USERPROFILE\Downloads\aivm.wsl https://oeawcloud.oeaw.ac.at/public.php/dav/files/fze8BJixKYXLjFL
+wsl --install --from-file $env:USERPROFILE\Downloads\aivm.wsl --name aivm --no-launch
+mkdir ~\aivm
+wsl -d aivm -u root -- sh -c "echo '/mnt/aivm $env:USERPROFILE\aivm' >> /var/lib/aivm/mounts"
+wsl -d aivm -u root -- systemctl restart aivm-mounts
+del $env:USERPROFILE\Downloads\aivm.wsl
 ```
 
 verify that you see the VM 'aivm'
