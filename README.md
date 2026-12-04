@@ -47,8 +47,9 @@ There are currently three variants:
 Repo structure:
 - [./scripts/](./scripts/): contains the build and helper scripts for setting up a VM
 - [./nix/](./nix/): git submodules, each containing only nix configuration files, being loaded into
-  `/etc/nixos` of a VM and configuring it declaratively. Note that the single source of truth for
-all configs is in [./nix/all/](./nix/all/) and copied into the respective submodules from there.
+  `/etc/nixos` of a VM and configuring it declaratively. Note that during building, the single
+source of truth for all configs is in [./nix/all/](./nix/all/) and copied into the respective
+submodules from there.
 
 You may either download a pre-built VM image or build and adapt one yourself. In the former case,
 automatic updates are enabled and maintenace is carried out by the technical staff. If you want to
