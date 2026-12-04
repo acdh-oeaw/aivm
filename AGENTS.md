@@ -94,7 +94,9 @@ Windows and the LAN: interop disabled, Windows drives root-only, nftables rules,
 pinned. The only Windows folders the agent can reach are the ones listed in the root-owned
 `/var/lib/aivm/mounts`, which the build script writes for the host it runs on and a boot
 service mounts; host-specific paths are deliberately kept out of the Nix config, so it
-evaluates the same on every Windows machine. Its header documents the reasoning, the manual verification steps, and the gaps it
+evaluates the same on every Windows machine. The one exception is `win_ai_lab`'s D: at
+`/mnt/d`, identical on every lab PC and therefore a `fileSystems` entry in
+`gpu-llama-win-ai-lab.nix`. Its header documents the reasoning, the manual verification steps, and the gaps it
 does not close. Read it before modifying it; several settings appear redundant but are not.
 
 For the file-by-file breakdown of an installed WSL system and its first-time setup

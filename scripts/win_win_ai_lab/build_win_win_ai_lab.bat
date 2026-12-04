@@ -15,6 +15,8 @@ chcp 65001 >nul
 ::                 run mount_aivm.bat on the target host then. Default 1.
 ::   PASS_ENV      1: write the tokens from scripts\.env into the agent's ~/.profile,
 ::                 0: leave them out. Default 1.
+::   DISTRONAME    name of the WSL distribution. Default aivm.
+if not defined DISTRONAME set "DISTRONAME=aivm"
 if not defined MOUNT_AIVM set "MOUNT_AIVM=1"
 if not defined PASS_ENV set "PASS_ENV=1"
 if not defined VARIANT (
@@ -64,7 +66,6 @@ if exist "%FILE%" (
 
 :: install wsl instance
 
-set "DISTRONAME=aivm"
 set "DISTRODIR=%LOCALAPPDATA%\wsl\%DISTRONAME%"
 
 :: Unregister unconditionally; harmless (and silent) if it is not installed yet.
@@ -120,19 +121,10 @@ if errorlevel 1 (
 :: so they are not in the Nix config: wsl-isolation-win-win-ai-lab.nix mounts whatever
 :: /var/lib/aivm/mounts lists ("<mount point> <Windows path>" per line) at every boot.
 :: To change them later, edit that file as root and restart the distro.
-::   /mnt/d     D:, only if this host has one (gpu-llama-win-ai-lab.nix loads its
-::              model from there)
 ::   /mnt/aivm  %USERPROFILE%\aivm, the agent's workspace, only with MOUNT_AIVM=1;
 ::              added by mount_aivm.bat, which can also add it to an imported image
-:: The CRs of cmd's line endings are stripped at boot.
-if exist D:\ (
-    echo Writing /var/lib/aivm/mounts: /mnt/d D:
-    echo /mnt/d D:| wsl.exe -d %DISTRONAME% -u root -- sh -c "mkdir -p /var/lib/aivm && cat > /var/lib/aivm/mounts"
-    if errorlevel 1 (
-        echo ERROR: writing the mount list failed.
-        exit /b 1
-    )
-)
+:: The CRs of cmd's line endings are stripped at boot. (win_ai_lab's /mnt/d is the
+:: same on every lab PC, so it is a fileSystems entry in gpu-llama-win-ai-lab.nix.)
 if "%MOUNT_AIVM%"=="1" (
     call "%~dp0mount_aivm.bat" %DISTRONAME%
     if errorlevel 1 exit /b 1
