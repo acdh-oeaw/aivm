@@ -8,7 +8,8 @@ chcp 65001 >nul
 ::   VARIANT       nix\<VARIANT> is copied to /etc/nixos (win, win_ai_lab)
 ::   UPDATE_REPO   repository /etc/nixos is fetched from on every boot
 ::                 (nix/all/autobuild.nix: git fetch origin main,
-::                 git reset --hard origin/main, nixos-rebuild switch)
+::                 git reset --hard origin/main, nixos-rebuild switch);
+::                 the wrappers derive it from the nix\<VARIANT> submodule URL
 ::   REBUILD_OPTS  extra arguments for the first nixos-rebuild, may be empty
 ::   MOUNT_AIVM    1: share %USERPROFILE%\aivm as /mnt/aivm (via mount_aivm.bat),
 ::                 0: leave it out, e.g. for an image that is exported and handed on;

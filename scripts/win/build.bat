@@ -5,7 +5,15 @@ setlocal
 :: scripts\win_win_ai_lab\build_win_win_ai_lab.bat, shared with win_ai_lab.
 
 set "VARIANT=win"
-set "UPDATE_REPO=https://github.com/acdh-oeaw/aivm-nix-win.git"
+
+:: The repository /etc/nixos is fetched from on every boot: the URL of the
+:: nix\win submodule.
+for /f "usebackq delims=" %%u in (`git -C "%~dp0..\.." config -f .gitmodules --get submodule.nix/win.url`) do set "UPDATE_REPO=%%u"
+if not defined UPDATE_REPO (
+    echo ERROR: could not read submodule.nix/win.url from .gitmodules
+    exit /b 1
+)
+
 set "REBUILD_OPTS="
 
 :: 1/0: share %USERPROFILE%\aivm as /mnt/aivm; pass the tokens from scripts\.env
