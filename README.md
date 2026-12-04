@@ -1,28 +1,23 @@
 
 # AIVM 
 
-Convenient sandboxed AI agents, tools included and forking friendly.
+Securely sandboxed AI agents, tools included and forking friendly.
 
 ## Table of Contents
 
 - [Introduction](#introduction)
-- [prerequisites](#prerequisites)
+- [How to use a pre-built VM](#how-to-use-a-pre-built-vm)
   - [windows](#windows)
   - [linux](#linux)
-- [How to use a pre-built VM](#how-to-use-a-pre-built-vm)
-  - [windows](#windows-1)
-  - [linux](#linux-1)
 - [usage inside the VM](#usage-inside-the-vm)
-- [LLM API authentication](#llm-api-authentication)
-  - [Injecting vars into a pre-existing and running VM](#injecting-vars-into-a-pre-existing-and-running-vm)
+- [authentication](#authentication)
+  - [Injecting vars into a pre-existing and running VW](#injecting-vars-into-a-pre-existing-and-running-vw)
   - [Injecting vars during building](#injecting-vars-during-building)
 - [how to build and adapt a VM](#how-to-build-and-adapt-a-vm)
-  - [windows](#windows-2)
-  - [linux](#linux-2)
+  - [windows](#windows-1)
+  - [linux](#linux-1)
   - [nix configs](#nix-configs)
   - [customize](#customize)
-    - [forking only the nix repo](#forking-only-the-nix-repo)
-    - [forking this build repo](#forking-this-build-repo)
 
 # Introduction
 
@@ -31,90 +26,74 @@ permissions available to carry out its task, while being locked inside a virtual
 from the host computer. **This does not mean that no damage can be done. The human user is
 still responsible for all agent's actions.**
 
-This repo serves the official documentation, builds the VMs with their dependencies, wires up
-automatic updating, and allows for customization. The linux distro running as the guest OS was
-decided to be [NixOS](https://nixos.org/), since that enables declarative provisioning, git
-versioning and collaboration.
+This repo builds the VM with its dependencies, wires up automatic updating, and allows for
+customization. The linux distro running as the guest OS was decided to be
+[NixOS](https://nixos.org/), since that allows for declarative provisioning, git versioning and
+collaboration.
 
 There are currently three variants:
-- **linux**: for linux hosts, virtualization carried out by
+- 'linux': for linux hosts, virtualization carried out by
   [incus](https://linuxcontainers.org/incus/introduction/)
-- **win**: for regular windows hosts, virtualization carried out by Windows' native
+- 'win': for regular windows hosts, virtualization carried out by Windows' native
   [WSL2](https://learn.microsoft.com/en-us/windows/wsl/about)
-- **win_ai_lab**: for the windows hosts in the AI lab, mostly identical to the 'win' variant, but
-  with added GPU and llama support for local inference.
+- 'win_ai_lab': for the windows hosts in the AI lab, mostly identical to the 'win' variant, but with
+  added GPU and llama support for local inference.
 
 Repo structure:
 - [./scripts/](./scripts/): contains the build and helper scripts for setting up a VM
 - [./nix/](./nix/): git submodules, each containing only nix configuration files, being loaded into
-  `/etc/nixos` of a VM and configuring it declaratively. Note that during building, the single
-source of truth for all configs is in [./nix/all/](./nix/all/) and copied into the respective
-submodules from there.
+  `/etc/nixos` of a VM and configuring it declaratively. Note that the single source of truth for
+all configs is in [./nix/all/](./nix/all/) and copied into the respective submodules from there.
 
 You may either download a pre-built VM image or build and adapt one yourself. In the former case,
 automatic updates are enabled and maintenace is carried out by the technical staff. If you want to
 build and adapt your own version, then you become responsible for maintaing your VM and merging in
 updates yourself.
 
-# prerequisites
-
-## windows
-
-The hypervisor on Windows is WSL. Open a terminal and type `wsl --version`. If you see no error
-messages, you're good to go. If not, enable WSL:
-https://learn.microsoft.com/en-us/windows/wsl/install .
-
-If you get an error message like `WslRegisterDistribution failed with error: 0x80370102` or `WSL2 is
-unable to start since virtualization is not enabled on this machine.`, you'll need to enable
-virtualization support in your BIOS.
-
-If you have trouble, ask our admins.
-
-## linux
-
-The hypervisor on Linux is incus. Install it by following the instructions at:
-https://linuxcontainers.org/incus/docs/main/installing/#installing 
-
-Usually you'll need to do `incus admin init`. Also, it is recommended to set up incus in a non-root
-way and use BTRFS as storage backed for automatic deduplication.
-
 # How to use a pre-built VM
 
 ## windows
 
-The currently built image resides at https://oeawcloud.oeaw.ac.at/index.php/s/fze8BJixKYXLjFL
+Open a terminal and type `wsl --version`. If you see no error messages, you're good to go. If
+not, enable WSL: https://learn.microsoft.com/en-us/windows/wsl/install or ask our admins.
 
-lazy one-liner, open `PowerShell` and copy-paste this
-```
-irm https://raw.githubusercontent.com/acdh-oeaw/aivm/refs/heads/main/scripts/win/install_prebuilt.ps1 | iex
-```
+The currently built image resides at 
 
-non-lazy, step by step of the lazy above
+To download:
+
 ```
-curl.exe -L -o $env:USERPROFILE\Downloads\aivm.wsl https://oeawcloud.oeaw.ac.at/public.php/dav/files/fze8BJixKYXLjFL
-wsl --install --from-file $env:USERPROFILE\Downloads\aivm.wsl --name aivm --no-launch
-mkdir ~\aivm
-wsl -d aivm -u root -- sh -c "mkdir -p /var/lib/aivm && echo '/mnt/aivm $env:USERPROFILE\aivm' >> /var/lib/aivm/mounts"
-wsl -d aivm -u root -- systemctl restart aivm-mounts
-del $env:USERPROFILE\Downloads\aivm.wsl
+curl.exe -L -o aivm.wsl https://oeawcloud.oeaw.ac.at/public.php/dav/files/fze8BJixKYXLjFL
 ```
 
-After this, when opening your start menu on windows and typing in `aivm` you can open the VM as an
-app (Beware to select `aivm` shown under Apps, and not potentially `aivm.wsl` which is the
-downloaded wsl file). After closing the last window of this app, the VM should be shut down
-automatically.
+install 
 
-If you need a root shell, open `PowerShell` and type in
+```
+wsl --install --from-file .\aivm.wsl --name aivm --no-launch
+```
+
+Download and run this script to create a shared folder (On your host under
+`C:\Users\<YOUR_USER>\aivm`)
+
+```
+curl.exe -fsSLo "$env:TEMP\mount_aivm.bat" https://raw.githubusercontent.com/acdh-oeaw/aivm/main/scripts/win_win_ai_lab/mount_aivm.bat; & "$env:TEMP\mount_aivm.bat"
+```
+
+verify that you see the VM 'aivm'
+```
+wsl --list
+```
+
+start and enter
+```
+wsl -d aivm
+```
+This logs you in as `agent`, an unprivileged user. For a root shell instead (e.g. to edit
+`/etc/nixos` by hand)
 ```
 wsl -d aivm -u root
 ```
 
-To leave, type the following or press `ctrl-d`
-```
-exit
-```
-
-If necessary, to manually shut down the VM
+After leaving the VM, to shut down
 ```
 wsl --terminate aivm
 ```
@@ -124,29 +103,30 @@ To delete a VM
 wsl --unregister aivm
 ```
 
-For use of the VM itself, see [usage inside the VM](#usage-inside-the-vm), for authenticating your
-agents at a LLM API, see [LLM API authentication](#llm-api-authentication).
-
-This setup aims to be as minimalistic as possible regarding the virtualization and build process
-itself. Most configuration happens inside the controlled VM with nix. For more information on how to
-use WSL, ask your agent or see the documentation.
+This setup aims to be as minimalistic as possible regarding the virtualization itself. Most
+configuration happens inside the controlled VM with nix. For more information on how to use WSL, ask
+your agent or see the documentation.
 
 ## linux
 
-The currently built image resides at https://oeawcloud.oeaw.ac.at/index.php/s/jsjkRarXL6RYtMt
+prerequisite: have incus installed: https://linuxcontainers.org/incus/docs/main/installing/#installing
 
-lazy install script (downloads and installs the VM, creates shared folder at `~/aivm`)
+The currently built image resides at https://oeawcloud.oeaw.ac.at/index.php/s/b3kWTGRgrpt2sPR 
+
+To download:
 ```
-curl -fsS https://raw.githubusercontent.com/acdh-oeaw/aivm/refs/heads/main/scripts/linux/install_prebuilt.sh | sh
+curl -L -o aivm.tar.xz https://oeawcloud.oeaw.ac.at/public.php/dav/files/jsjkRarXL6RYtMt
 ```
 
-non-lazy, step by step of the lazy above
+import
 ```
-curl -o /tmp/aivm.tar.xz https://oeawcloud.oeaw.ac.at/public.php/dav/files/jsjkRarXL6RYtMt
-incus import /tmp/aivm.tar.xz aivm
-mkdir -p "$HOME"/aivm
-incus config device add aivm share disk source="$HOME"/aivm path=/mnt/aivm/
-rm /tmp/aivm.tar.xz
+incus import aivm.tar.xz aivm
+```
+
+add shared folder
+```
+mkdir ~/aivm
+incus config device add aivm share disk source=~/aivm path=/mnt/aivm/
 ```
 
 verify that you see the VM 'aivm'
@@ -159,15 +139,14 @@ start vm
 incus start aivm
 ```
 
-wait a few seconds (roughly 5-10), and enter as `agent`, an unprivileged user.
+wait a few seonds (roughly 10-20)
 ```
 incus exec aivm -- bash
 ```
-
-For a root shell, simply exit the first shell and you will be dropped into a root shell. To exit the
-first and second shell, type the following or press `ctrl-d`
+This logs you in as `agent`, an unprivileged user. For a root shell instead (e.g. to edit
+`/etc/nixos` by hand), simply exit the first shell and you will be dropped into a root shell
 ```
-exit
+exit # or ctrl-d
 ```
 
 After leaving the VM, to shut down
@@ -185,17 +164,13 @@ To delete a VM
 incus delete aivm
 ```
 
-For use of the VM itself, see [usage inside the VM](#usage-inside-the-vm), for authenticating your
-agents at a LLM API, see [LLM API authentication](#llm-api-authentication).
-
-This setup aims to be as minimalistic as possible regarding the virtualization and build process
-itself. Most configuration happens inside the controlled VM with nix. For more information on how to
-use incus, ask your agent or see the documentation.
+This setup aims to be as minimalistic as possible regarding the virtualization itself. Most
+configuration happens inside the controlled VM with nix. For more information on how to use incus,
+ask your agent or see the documentation.
 
 # usage inside the VM
 
-Four agents are available, pre-configured and with the ACDH's AI policy integrated as top level
-agent instruction. to launch one, run either `claude`, `codex`, `opencode`, or `pi`.
+Three pre-defined agents are available, to launch one, run either `claude`, `opencode`, or `pi`.
 
 **For questions on the usage of the agent and of the VM, it's best to ask the agent directly.
 Necessary context information on the VM setup has been provided to the agent with hard-coded
@@ -211,41 +186,37 @@ magnitude slower), especially if you're dealing with many small files. If slow f
 concern, you might want to move your data processing into the VM entirely, and importing and
 exporting data via git to a remote repo.
 
-Notable tools available by default:
+Notable available tools by default:
 - uv, python
 - npm
 - podman, distrobox
 
-When it comes to modifying the VM itself, this can only be done by `root` as the `agent` user has no
-rights to modify `/etc/nixos` or become root. Note however that modifications to `/etc/nixos` may
-prevent the OS from updating itself automatically as the repo tracking `/etc/nixos` may not do a
-clean `git pull` on startup if tracked files were modified. Thus, live modifications to `/etc/nixos`
-are best understood as merely experimental, and if persistent customization is desired, please refer
-to the section [customize](#customize).
+Exiting the VM is done by typing `exit` or pressing `ctrl-d` (on linux hosts do this twice as the
+second shell is automatically root).
 
-# LLM API authentication
+# authentication
 
-Authentication with claude code or codex can be done by simpling starting `claude` or `codex` and
-following the instructions.
+Authentication with claude code can be done by simpling starting `claude` and following the
+instructions.
 
 Alternatively, you may also use authentication tokens for increased reproducibility or if the
 provider requires it. Currently this VM supports DH Infra and claude code tokens. These are used
-inside the VM with the environment variables `DHINFRA_API_KEY` (enabled in `opencode` and `pi`) and
-`CLAUDE_CODE_OAUTH_TOKEN` for `claude`. You can set them in one of the two following ways.
+inside the VM with the environment variables `DHINFRA_API_KEY` and `CLAUDE_CODE_OAUTH_TOKEN`. You
+can set them in one of the two following ways.
 
-## Injecting vars into a pre-existing and running VM
+## Injecting vars into a pre-existing and running VW:
 
-inside the VM, regardless of host
+inside the VM, regardless of host:
 ```
 echo 'export DHINFRA_API_KEY=<INSERT_TOKEN_HERE>' >> /home/agent/.profile
 ```
 
-On a windows host, outside of the VM
+On a windows host, outside of the VM:
 ```
 wsl -d aivm -- sh -c "echo 'export DHINFRA_API_KEY=<INSERT_TOKEN_HERE>' >> /home/agent/.profile"
 ```
 
-On a linux host, outside of the VM
+On a linux host, outside of the VM:
 ```
 incus exec aivm -- bash -lc "echo 'export DHINFRA_API_KEY=<INSERT_TOKEN_HERE>' >> /home/agent/.profile"
 ```
@@ -267,44 +238,42 @@ CLAUDE_CODE_OAUTH_TOKEN=<INSERT_TOKEN_HERE>
 
 # how to build and adapt a VM
 
-Please be aware, that the overall approach of this virtualization provisioning aims for most control
-over the **inside** of the VM. The **outside** of it, i.e. how it integrates with your host OS
-(foremost shared folders and networking) is not centrally controlled and thus susceptible to
-friction points. We offer scripts and guidance to the best of our abilities within economic means,
-but please be aware of the lack of guarantee on that part. Of course, in cases of trouble, let us
-know and we will work on it together.
-
-Clone this repo **and its submodules**
+Pull this repo and its submodules
 
 ```
-git clone --recurse-submodules https://github.com/acdh-oeaw/aivm.git
+git clone --recurse-submodules https://github.com/acdh-oeaw/aivm-builder.git
 cd aivm
 ```
 
 ## windows
 
-For 'win'
+For 'win':
 ```
 cd scripts\win\
 ```
 
-For 'win_ai_lab'
+For 'win_ai_lab':
 ```
 cd scripts\win_ai_lab\
 ```
 
-Then
+Then:
 ```
 .\build.bat
 ```
 
 This script creates a shared folder on the host at `C:\Users\<YOUR_USER>\aivm` and is mounted into 
-the VM at `/mnt/aivm`. In the case of the AI lab PCs, the d drive is mounted at `/mnt/d` too.
+the VM at `/mnt/aivm`. It also shares the two VS Code folders `C:\Users\<YOUR_USER>\.vscode\extensions`
+and `C:\Users\<YOUR_USER>\vscode-remote-wsl` read-only, at the same paths under `/mnt/c` so in-VM
+VS Code resolves them as on Windows; the rest of `C:` stays invisible (WSL drive automount is off).
+On `win_ai_lab`, `D:\LMStudio\models` is shared read-only at `/mnt/d/LMStudio/models` if the host
+has a `D:` drive.
 
-The shared folders other than `/mnt/d` are listed in `/var/lib/aivm/mounts` inside the VM, one per line as
-`<mount point> <Windows path>`, and mounted on every start. To share a different or an
+The shared folders are listed in `/var/lib/aivm/mounts` inside the VM, one per line as
+`<mount point> <Windows path>`, or `ro <mount point> <Windows path>` for a read-only folder,
+and mounted on every start. To share a different or an
 additional folder, edit that file as root (e.g. add `/mnt/data E:\data`) and restart the VM
-with `wsl --shutdown`. Mount points must be directly below `/mnt/`.
+with `wsl --shutdown`. Mount points must be below `/mnt/`.
 
 ## linux
 
@@ -331,59 +300,11 @@ folders, where updates are pulled on every startup.
 
 ## customize
 
-You can customize an AIVM in two ways: by forking the nix repo and pointing the local repo inside
-your VM to it, or by forking this builder repo here and customizing the build process itself. 
+If you want to customize the VM yourself, fork this repo and the respective submodule for your host.
+The build scripts read the update repo from that submodule, so point it at your fork, e.g.
+`git config -f .gitmodules submodule.nix/win.url <fork-url>` (and commit), or
+`git remote set-url origin <fork-url>` inside the initialized submodule.
 
-### forking only the nix repo
-
-This works indepdently of the host and is the easier method. 
-
-Fork the respective nix repo, e.g. from https://github.com/acdh-oeaw/aivm-nix-linux to
-https://github.com/SteffRhes/aivm-nix-linux-test-fork
-
-Enter your VM as root and point your local repo to it
-```
-cd /etc/nixos
-git remote set-url origin https://github.com/SteffRhes/aivm-nix-linux-test-fork
-```
-
-And then modify the repo how you see fit and pull in if needed from upstream.
-
-### forking this build repo
-
-This requires a few more steps due to the use of git submodules. You will need to fork both this
-parent repo as well as the nix submdoule, and then point your parent repo at the correct forked
-submodule.
-
-E.g. assuming you have forked parent under https://github.com/SteffRhes/aivm-test-fork/ and only the
-linux one under https://github.com/SteffRhes/aivm-nix-linux-test-fork
-
-In your parent repo fork, remove all current submodules
-```
-git submodule deinit nix/linux nix/win nix/win_ai_lab
-git rm nix/linux nix/win nix/win_ai_lab
-git commit -m "remove submodules"
-```
-
-Point your parent to your new forked submodule. Note that because it will have the same local path
-as the previous submodule, `--force` and `git sync` will be required.
-```
-git submodule add --force https://github.com/SteffRhes/aivm-nix-linux-test-fork.git nix/linux
-git submodule sync nix/linux/
-git commit -m "add forked submodule"
-```
-
-A quirk of submodules is that at `add` time, their `HEAD` is fixed to the respective commit, so
-you'll need to set it back to the branch explicitely
-
-```
-cd nix/linux
-git checkout main
-```
-
-After this, you'll also need the change the variable in the builder scripts which inject the
-respective remote into the VM during build. This is `UPDATE_REPO` in
-[./scripts/linux/build.sh](./scripts/linux/build.sh) and
-[./scripts/win_win_ai_lab/build_win_win_ai_lab.bat](./scripts/win_win_ai_lab/build_win_win_ai_lab.bat)
-respectively.
+You may also only change the repo remote in an imported VM without building, by entering as root
+into the VM and changing the remote of the local repo at `/etc/nixos`.
 
