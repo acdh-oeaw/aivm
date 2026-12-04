@@ -117,24 +117,46 @@ if errorlevel 1 (
     exit /b 1
 )
 
-:: Windows folders shared read/write with the user "agent". They depend on this host,
+:: Windows folders shared with the user "agent". They depend on this host,
 :: so they are not in the Nix config: wsl-isolation-win-win-ai-lab.nix mounts whatever
-:: /var/lib/aivm/mounts lists ("<mount point> <Windows path>" per line) at every boot.
-:: To change them later, edit that file as root and restart the distro.
-::   /mnt/d     D:, only if this host has one (gpu-llama-win-ai-lab.nix loads its
-::              model from there)
+:: /var/lib/aivm/mounts lists at every boot, one folder per line as
+:: "<mount point> <Windows path>", or "ro <mount point> <Windows path>" for a
+:: read-only folder. To change them later, edit that file as root and restart the distro.
+::   ro /mnt/c/Users/<u>/.vscode/extensions and ro /mnt/c/Users/<u>/vscode-remote-wsl
+::              the two VS Code folders of %USERNAME%, read-only (agent cannot plant
+::              a malicious extension Windows later runs) at the canonical paths, so
+::              in-VM VS Code resolves them as on Windows; the rest of C: stays
+::              invisible (WSL automount is off). Only with MOUNT_AIVM=1, since they
+::              name this host's user; for an image handed to another host, add the
+::              two lines there as root.
+::   ro /mnt/d/LMStudio/models
+::              win_ai_lab only, only if this host has a D: (gpu-llama-win-ai-lab.nix
+::              loads its model from there)
 ::   /mnt/aivm  %USERPROFILE%\aivm, the agent's workspace, only with MOUNT_AIVM=1;
 ::              added by mount_aivm.bat, which can also add it to an imported image
-:: The CRs of cmd's line endings are stripped at boot.
-if exist D:\ (
-    echo Writing /var/lib/aivm/mounts: /mnt/d D:
-    echo /mnt/d D:| wsl.exe -d %DISTRONAME% -u root -- sh -c "mkdir -p /var/lib/aivm && cat > /var/lib/aivm/mounts"
+:: Trailing whitespace (the CRs of cmd's line endings, and the spaces cmd's echo
+:: adds inside a ( ) block) is stripped at boot.
+if "%VARIANT%"=="win_ai_lab" if exist D:\ (
+    echo Writing /var/lib/aivm/mounts: ro /mnt/d/LMStudio/models D:\LMStudio\models
+    echo ro /mnt/d/LMStudio/models D:\LMStudio\models| wsl.exe -d %DISTRONAME% -u root -- sh -c "mkdir -p /var/lib/aivm && cat >> /var/lib/aivm/mounts"
     if errorlevel 1 (
         echo ERROR: writing the mount list failed.
         exit /b 1
     )
 )
 if "%MOUNT_AIVM%"=="1" (
+    echo Writing /var/lib/aivm/mounts: the two read-only VS Code folders
+    rem one echo per line: inside a ( ) block, cmd appends a space to each line
+    echo ro /mnt/c/Users/%USERNAME%/.vscode/extensions C:\Users\%USERNAME%\.vscode\extensions| wsl.exe -d %DISTRONAME% -u root -- sh -c "mkdir -p /var/lib/aivm && cat >> /var/lib/aivm/mounts"
+    if errorlevel 1 (
+        echo ERROR: writing the mount list failed.
+        exit /b 1
+    )
+    echo ro /mnt/c/Users/%USERNAME%/vscode-remote-wsl C:\Users\%USERNAME%\vscode-remote-wsl| wsl.exe -d %DISTRONAME% -u root -- sh -c "mkdir -p /var/lib/aivm && cat >> /var/lib/aivm/mounts"
+    if errorlevel 1 (
+        echo ERROR: writing the mount list failed.
+        exit /b 1
+    )
     call "%~dp0mount_aivm.bat" %DISTRONAME%
     if errorlevel 1 exit /b 1
 ) else (
@@ -163,8 +185,8 @@ if errorlevel 1 (
     exit /b 1
 )
 
-:: Two restarts are needed. WSL reads /etc/wsl.conf (default user, automount root
-:: /win, interop) when the instance starts, before NixOS activates. On the first
+:: Two restarts are needed. WSL reads /etc/wsl.conf (default user, automount, interop)
+:: when the instance starts, before NixOS activates. On the first
 :: start the new generation activates and writes the new wsl.conf, but this start
 :: still ran with the old one (drives under /mnt/c, ...). Only the second start
 :: runs fully with the new config. Use --shutdown, not --terminate (see

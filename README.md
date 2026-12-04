@@ -263,12 +263,17 @@ Then:
 ```
 
 This script creates a shared folder on the host at `C:\Users\<YOUR_USER>\aivm` and is mounted into 
-the VM at `/mnt/aivm`. If the host has a `D:` drive, it is mounted at `/mnt/d` as well.
+the VM at `/mnt/aivm`. It also shares the two VS Code folders `C:\Users\<YOUR_USER>\.vscode\extensions`
+and `C:\Users\<YOUR_USER>\vscode-remote-wsl` read-only, at the same paths under `/mnt/c` so in-VM
+VS Code resolves them as on Windows; the rest of `C:` stays invisible (WSL drive automount is off).
+On `win_ai_lab`, `D:\LMStudio\models` is shared read-only at `/mnt/d/LMStudio/models` if the host
+has a `D:` drive.
 
 The shared folders are listed in `/var/lib/aivm/mounts` inside the VM, one per line as
-`<mount point> <Windows path>`, and mounted on every start. To share a different or an
+`<mount point> <Windows path>`, or `ro <mount point> <Windows path>` for a read-only folder,
+and mounted on every start. To share a different or an
 additional folder, edit that file as root (e.g. add `/mnt/data E:\data`) and restart the VM
-with `wsl --shutdown`. Mount points must be directly below `/mnt/`.
+with `wsl --shutdown`. Mount points must be below `/mnt/`.
 
 ## linux
 
@@ -296,7 +301,9 @@ folders, where updates are pulled on every startup.
 ## customize
 
 If you want to customize the VM yourself, fork this repo and the respective submodule for your host.
-Then change the var `UPDATE_REPO` in the build script pointing to your forked nix config repo.
+The build scripts read the update repo from that submodule, so point it at your fork, e.g.
+`git config -f .gitmodules submodule.nix/win.url <fork-url>` (and commit), or
+`git remote set-url origin <fork-url>` inside the initialized submodule.
 
 You may also only change the repo remote in an imported VM without building, by entering as root
 into the VM and changing the remote of the local repo at `/etc/nixos`.

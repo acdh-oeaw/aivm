@@ -90,7 +90,7 @@ sudo/doas/su, no wheel, no docker group) on every variant; `linux-isolation.nix`
 `wsl-isolation-win-win-ai-lab.nix` import it and add how root stays reachable despite
 that, variant-specific since Incus and WSL have no common mechanism for it. On
 `win`/`win_ai_lab`, `wsl-isolation-win-win-ai-lab.nix` additionally restricts access to
-Windows and the LAN: interop disabled, Windows drives root-only, nftables rules, DNS
+Windows and the LAN: interop disabled, no Windows drive automount, nftables rules, DNS
 pinned. The only Windows folders the agent can reach are the ones listed in the root-owned
 `/var/lib/aivm/mounts`, which the build script writes for the host it runs on and a boot
 service mounts; host-specific paths are deliberately kept out of the Nix config, so it
