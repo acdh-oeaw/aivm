@@ -26,11 +26,6 @@ incus file pull "$BASE_VM"/etc/nixos/configuration.nix ../../nix/original/linux/
 incus file pull "$BASE_VM"/etc/nixos/incus.nix ../../nix/original/linux/
 incus file push ../../nix/linux/* "$BASE_VM"/etc/nixos/
 incus exec "$BASE_VM" -- bash -lc 'nixos-rebuild switch'
-# Auto update (nix/all/autobuild.nix: git pull on every boot). The reset (without
-# --hard) points main at origin/main but leaves the pushed files as they are: whatever
-# differs from UPDATE_REPO shows up as a local change. Without it, main has no commits
-# and every file is untracked, and git pull refuses to overwrite untracked files even
-# when identical, so no boot would ever rebuild.
 incus exec "$BASE_VM" -- bash -lc "cd /etc/nixos/ && git init -b main && git remote add origin ${UPDATE_REPO} && git fetch origin main && git reset origin/main"
 incus exec "$BASE_VM" -- bash -lc "echo 'export DHINFRA_API_KEY=$DHINFRA_API_KEY' >> /home/agent/.profile"
 incus exec "$BASE_VM" -- bash -lc "echo 'export CLAUDE_CODE_OAUTH_TOKEN=$CLAUDE_CODE_OAUTH_TOKEN' >> /home/agent/.profile"
