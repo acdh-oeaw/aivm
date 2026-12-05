@@ -100,7 +100,9 @@ del $env:USERPROFILE\Downloads\aivm.wsl
 ```
 
 After this, when opening your start menu on windows and typing in `aivm` you can open the VM as an
-app. After closing the last window of this app, the VM should be shut down automatically.
+app (Beware to select `aivm` shown under Apps, and not potentially `aivm.wsl` which is the
+downloaded wsl file). After closing the last window of this app, the VM should be shut down
+automatically.
 
 If you need a root shell, open `PowerShell` and type in
 ```
