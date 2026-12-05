@@ -1,7 +1,7 @@
 #!/bin/bash
 
 cd "$(dirname "$(realpath "$0")")"
-../all/copy_to_custom.sh
+./copy_to_custom.sh
 
 BASE_VM="aivm"
 incus file push ../../nix/linux/* "$BASE_VM"/etc/nixos/
