@@ -94,7 +94,7 @@ non-lazy, step by step of the lazy above
 curl.exe -L -o $env:USERPROFILE\Downloads\aivm.wsl https://oeawcloud.oeaw.ac.at/public.php/dav/files/fze8BJixKYXLjFL
 wsl --install --from-file $env:USERPROFILE\Downloads\aivm.wsl --name aivm --no-launch
 mkdir ~\aivm
-wsl -d aivm -u root -- sh -c "echo '/mnt/aivm $env:USERPROFILE\aivm' >> /var/lib/aivm/mounts"
+wsl -d aivm -u root -- sh -c "mkdir -p /var/lib/aivm && echo '/mnt/aivm $env:USERPROFILE\aivm' >> /var/lib/aivm/mounts"
 wsl -d aivm -u root -- systemctl restart aivm-mounts
 del $env:USERPROFILE\Downloads\aivm.wsl
 ```
