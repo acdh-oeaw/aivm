@@ -89,7 +89,7 @@ lazy one-liner, open PowerShell and copy paste this
 irm https://raw.githubusercontent.com/acdh-oeaw/aivm/refs/heads/main/scripts/win/install_prebuilt.ps1 | iex
 ```
 
-non-lazy of the above, step by step
+non-lazy, step by step of the lazy above
 ```
 curl.exe -L -o $env:USERPROFILE\Downloads\aivm.wsl https://oeawcloud.oeaw.ac.at/public.php/dav/files/fze8BJixKYXLjFL
 wsl --install --from-file $env:USERPROFILE\Downloads\aivm.wsl --name aivm --no-launch
@@ -107,9 +107,9 @@ If you need a root shell, open PowerShell and type in
 wsl -d aivm -u root
 ```
 
-To leave
+To leave, type the following or press `ctrl-d`
 ```
-exit # or ctrl-d
+exit
 ```
 
 If necessary, to manually shut down the VM
@@ -135,7 +135,7 @@ lazy install script (downloads and installs the VM, creates shared folder at `~/
 curl -fsS https://raw.githubusercontent.com/acdh-oeaw/aivm/refs/heads/main/scripts/linux/install_prebuilt.sh | sh
 ```
 
-non-lazy install, step by step
+non-lazy, step by step of the lazy above
 ```
 curl -o /tmp/aivm.tar.xz https://oeawcloud.oeaw.ac.at/public.php/dav/files/jsjkRarXL6RYtMt
 incus import /tmp/aivm.tar.xz aivm
@@ -160,9 +160,9 @@ incus exec aivm -- bash
 ```
 
 For a root shell, simply exit the first shell and you will be dropped into a root shell. To exit the
-first and second shell
+first and second shell, type the following or press `ctrl-d`
 ```
-exit # or ctrl-d
+exit
 ```
 
 After leaving the VM, to shut down
@@ -265,7 +265,7 @@ susceptible to friction points. We offer scripts and guidance to the best of our
 economic means, but please be aware of the lack of guarantee on that part. Of course, in cases
 of trouble, please do let us know and we will work on it together.
 
-Pull this repo **and its submodules**
+Clone this repo **and its submodules**
 
 ```
 git clone --recurse-submodules https://github.com/acdh-oeaw/aivm.git
