@@ -35,7 +35,7 @@
     # "chdir(...) failed 13". WindowsApps is on every user's PATH by default, so nothing
     # has to be added to it; a .cmd works in cmd and PowerShell, whatever the execution
     # policy.
-    Set-Content -Encoding ascii "$env:LOCALAPPDATA\Microsoft\WindowsApps\aivm.cmd" "@wsl.exe -d aivm --cd ~ %*"
+    Set-Content -Encoding ascii "$env:LOCALAPPDATA\Microsoft\WindowsApps\aivm.cmd" "wsl.exe -d aivm --cd ~ %*"
 
     Write-Host "done. You may enter the VM with: aivm"
 }
