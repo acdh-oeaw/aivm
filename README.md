@@ -122,6 +122,9 @@ To delete a VM
 wsl --unregister aivm
 ```
 
+For use of the VM itself, see [usage inside the VM](#usage-inside-the-vm), for authenticating your
+agents at a LLM API, see [LLM API authentication](#llm-api-authentication).
+
 This setup aims to be as minimalistic as possible regarding the virtualization and build process
 itself. Most configuration happens inside the controlled VM with nix. For more information on how to
 use WSL, ask your agent or see the documentation.
@@ -179,6 +182,9 @@ To delete a VM
 ```
 incus delete aivm
 ```
+
+For use of the VM itself, see [usage inside the VM](#usage-inside-the-vm), for authenticating your
+agents at a LLM API, see [LLM API authentication](#llm-api-authentication).
 
 This setup aims to be as minimalistic as possible regarding the virtualization and build process
 itself. Most configuration happens inside the controlled VM with nix. For more information on how to
