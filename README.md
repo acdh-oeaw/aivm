@@ -194,7 +194,8 @@ use incus, ask your agent or see the documentation.
 
 # usage inside the VM
 
-Three pre-defined agents are available, to launch one, run either `claude`, `opencode`, or `pi`.
+Four pre-defined agents are available, to launch one, run either `codex`, `claude`, `opencode`, or
+`pi`.
 
 **For questions on the usage of the agent and of the VM, it's best to ask the agent directly.
 Necessary context information on the VM setup has been provided to the agent with hard-coded
@@ -224,8 +225,8 @@ to the section [customize](#customize).
 
 # LLM API authentication
 
-Authentication with claude code can be done by simpling starting `claude` and following the
-instructions.
+Authentication with codex or claude code can be done by simpling starting `codex` or `claude` and
+following the instructions.
 
 Alternatively, you may also use authentication tokens for increased reproducibility or if the
 provider requires it. Currently this VM supports DH Infra and claude code tokens. These are used
