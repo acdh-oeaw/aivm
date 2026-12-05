@@ -32,25 +32,10 @@
 
     # `aivm` command, short for `wsl -d aivm --cd ~`. Without --cd, WSL starts in the
     # current Windows folder, which agent cannot enter (/win is root-only), and prints
-    # "chdir(...) failed 13". A .cmd on the user PATH rather than a profile function,
-    # since it works in cmd too and does not depend on the execution policy.
-    Write-Host "installing the aivm command"
-    $bin = "$env:LOCALAPPDATA\aivm\bin"
-    New-Item -ItemType Directory -Force $bin | Out-Null
-    Set-Content -Encoding ascii "$bin\aivm.cmd" "@wsl.exe -d aivm --cd ~ %*"
-    # Read and write the registry value unexpanded, so entries such as
-    # %USERPROFILE%\... stay as they are.
-    $envKey = Get-Item HKCU:\Environment
-    $userPath = $envKey.GetValue("Path", "", "DoNotExpandEnvironmentNames")
-    if (($userPath -split ";") -notcontains $bin) {
-        $userPath = (@($userPath.TrimEnd(";"), $bin) | Where-Object { $_ }) -join ";"
-        Set-ItemProperty HKCU:\Environment Path $userPath -Type ExpandString
-        # Setting a variable through .NET broadcasts the change, so terminals started
-        # from now on see the new PATH without signing out.
-        [Environment]::SetEnvironmentVariable("AIVM_PATH_REFRESH", "1", "User")
-        [Environment]::SetEnvironmentVariable("AIVM_PATH_REFRESH", $null, "User")
-    }
-    if (($env:Path -split ";") -notcontains $bin) { $env:Path += ";$bin" }
+    # "chdir(...) failed 13". WindowsApps is on every user's PATH by default, so nothing
+    # has to be added to it; a .cmd works in cmd and PowerShell, whatever the execution
+    # policy.
+    Set-Content -Encoding ascii "$env:LOCALAPPDATA\Microsoft\WindowsApps\aivm.cmd" "@wsl.exe -d aivm --cd ~ %*"
 
     Write-Host "done. You may enter the VM with: aivm"
 }
