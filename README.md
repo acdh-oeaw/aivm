@@ -84,7 +84,7 @@ way and use BTRFS as storage backed for automatic deduplication.
 
 The currently built image resides at https://oeawcloud.oeaw.ac.at/index.php/s/fze8BJixKYXLjFL
 
-lazy one-liner, open PowerShell and copy paste this
+lazy one-liner, open `PowerShell` and copy-paste this
 ```
 irm https://raw.githubusercontent.com/acdh-oeaw/aivm/refs/heads/main/scripts/win/install_prebuilt.ps1 | iex
 ```
