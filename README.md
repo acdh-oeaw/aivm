@@ -194,8 +194,8 @@ use incus, ask your agent or see the documentation.
 
 # usage inside the VM
 
-Four pre-defined agents are available, to launch one, run either `claude`, `codex`, `opencode`, or
-`pi`.
+Four agents are available, pre-configured and with the ACDH's AI policy integrated as top level
+agent instruction. to launch one, run either `claude`, `codex`, `opencode`, or `pi`.
 
 **For questions on the usage of the agent and of the VM, it's best to ask the agent directly.
 Necessary context information on the VM setup has been provided to the agent with hard-coded
