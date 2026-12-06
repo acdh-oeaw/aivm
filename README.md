@@ -225,7 +225,7 @@ to the section [customize](#customize).
 
 # LLM API authentication
 
-Authentication with codex or claude code can be done by simpling starting `codex` or `claude` and
+Authentication with codex or claude code can be done by simpling starting `claude` or `codex` and
 following the instructions.
 
 Alternatively, you may also use authentication tokens for increased reproducibility or if the
