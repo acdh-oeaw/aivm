@@ -37,11 +37,11 @@ customization. The linux distro running as the guest OS was decided to be
 collaboration.
 
 There are currently three variants:
-- **'linux'**: for linux hosts, virtualization carried out by
+- **linux**: for linux hosts, virtualization carried out by
   [incus](https://linuxcontainers.org/incus/introduction/)
-- **'win'**: for regular windows hosts, virtualization carried out by Windows' native
+- **win**: for regular windows hosts, virtualization carried out by Windows' native
   [WSL2](https://learn.microsoft.com/en-us/windows/wsl/about)
-- **'win_ai_lab'**: for the windows hosts in the AI lab, mostly identical to the 'win' variant, but
+- **win_ai_lab**: for the windows hosts in the AI lab, mostly identical to the 'win' variant, but
   with added GPU and llama support for local inference.
 
 Repo structure:
