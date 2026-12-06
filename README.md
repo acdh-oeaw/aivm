@@ -230,8 +230,8 @@ following the instructions.
 
 Alternatively, you may also use authentication tokens for increased reproducibility or if the
 provider requires it. Currently this VM supports DH Infra and claude code tokens. These are used
-inside the VM with the environment variables `DHINFRA_API_KEY` and `CLAUDE_CODE_OAUTH_TOKEN`. You
-can set them in one of the two following ways.
+inside the VM with the environment variables `DHINFRA_API_KEY` (enabled in `opencode` and `pi`) and
+`CLAUDE_CODE_OAUTH_TOKEN` for `claude`. You can set them in one of the two following ways.
 
 ## Injecting vars into a pre-existing and running VM
 
