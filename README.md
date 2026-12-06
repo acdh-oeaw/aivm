@@ -194,7 +194,7 @@ use incus, ask your agent or see the documentation.
 
 # usage inside the VM
 
-Four pre-defined agents are available, to launch one, run either `codex`, `claude`, `opencode`, or
+Four pre-defined agents are available, to launch one, run either `claude`, `codex`, `opencode`, or
 `pi`.
 
 **For questions on the usage of the agent and of the VM, it's best to ask the agent directly.
