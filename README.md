@@ -31,10 +31,10 @@ permissions available to carry out its task, while being locked inside a virtual
 from the host computer. **This does not mean that no damage can be done. The human user is
 still responsible for all agent's actions.**
 
-This repo builds the VM with its dependencies, wires up automatic updating, and allows for
-customization. The linux distro running as the guest OS was decided to be
-[NixOS](https://nixos.org/), since that allows for declarative provisioning, git versioning and
-collaboration.
+This repo serves the official documentation, builds the VMs with their dependencies, wires up
+automatic updating, and allows for customization. The linux distro running as the guest OS was
+decided to be [NixOS](https://nixos.org/), since that enables declarative provisioning, git
+versioning and collaboration.
 
 There are currently three variants:
 - **linux**: for linux hosts, virtualization carried out by
