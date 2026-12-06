@@ -269,10 +269,10 @@ CLAUDE_CODE_OAUTH_TOKEN=<INSERT_TOKEN_HERE>
 
 Please be aware, that the overall approach of this virtualization provisioning aims for most control
 over the **inside** of the VM. The **outside** of it, i.e. how it integrates with your host OS
-(foremost shared folders and networking) is outside of a strong centralized control and thus
-susceptible to friction points. We offer scripts and guidance to the best of our abilities within
-economic means, but please be aware of the lack of guarantee on that part. Of course, in cases
-of trouble, please do let us know and we will work on it together.
+(foremost shared folders and networking) is not centrally controlled and thus susceptible to
+friction points. We offer scripts and guidance to the best of our abilities within economic means,
+but please be aware of the lack of guarantee on that part. Of course, in cases of trouble, let us
+know and we will work on it together.
 
 Clone this repo **and its submodules**
 
