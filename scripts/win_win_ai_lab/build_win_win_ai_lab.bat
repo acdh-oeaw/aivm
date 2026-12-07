@@ -7,15 +7,15 @@ chcp 65001 >nul
 :: set these variables and `call` it:
 ::   VARIANT       nix\<VARIANT> is copied to /etc/nixos (win, win_ai_lab)
 ::   UPDATE_REPO   repository /etc/nixos is fetched from on every boot
-::                 (nix/all/autobuild.nix: git pull origin main, nixos-rebuild switch)
+::                 (nix/all/autobuild.nix: git fetch origin main,
+::                 git reset --hard origin/main, nixos-rebuild switch);
+::                 the wrappers derive it from the nix\<VARIANT> submodule URL
 ::   REBUILD_OPTS  extra arguments for the first nixos-rebuild, may be empty
 ::   MOUNT_AIVM    1: share %USERPROFILE%\aivm as /mnt/aivm (via mount_aivm.bat),
 ::                 0: leave it out, e.g. for an image that is exported and handed on;
 ::                 run mount_aivm.bat on the target host then. Default 1.
 ::   PASS_ENV      1: write the tokens from scripts\.env into the agent's ~/.profile,
 ::                 0: leave them out. Default 1.
-::   DISTRONAME    name of the WSL distribution. Default aivm.
-if not defined DISTRONAME set "DISTRONAME=aivm"
 if not defined MOUNT_AIVM set "MOUNT_AIVM=1"
 if not defined PASS_ENV set "PASS_ENV=1"
 if not defined VARIANT (
@@ -24,17 +24,6 @@ if not defined VARIANT (
 )
 if not defined UPDATE_REPO (
     echo ERROR: UPDATE_REPO is not set; run scripts\win\build.bat or scripts\win_ai_lab\build.bat.
-    exit /b 1
-)
-
-:: Regenerate nix\linux, nix\win and nix\win_ai_lab from nix\all, so the build always
-:: uses the current nix\all, also when it was edited without running copy_to_custom.
-:: Rewrites all three submodule working trees, not only nix\<VARIANT>. Done first, so
-:: a failure stops the build before the existing distribution is removed.
-echo Regenerating the variant directories from nix\all ...
-call "%~dp0copy_to_custom.bat"
-if errorlevel 1 (
-    echo ERROR: copy_to_custom.bat failed.
     exit /b 1
 )
 
@@ -76,6 +65,7 @@ if exist "%FILE%" (
 
 :: install wsl instance
 
+set "DISTRONAME=aivm"
 set "DISTRODIR=%LOCALAPPDATA%\wsl\%DISTRONAME%"
 
 :: Unregister unconditionally; harmless (and silent) if it is not installed yet.
@@ -131,10 +121,19 @@ if errorlevel 1 (
 :: so they are not in the Nix config: wsl-isolation-win-win-ai-lab.nix mounts whatever
 :: /var/lib/aivm/mounts lists ("<mount point> <Windows path>" per line) at every boot.
 :: To change them later, edit that file as root and restart the distro.
+::   /mnt/d     D:, only if this host has one (gpu-llama-win-ai-lab.nix loads its
+::              model from there)
 ::   /mnt/aivm  %USERPROFILE%\aivm, the agent's workspace, only with MOUNT_AIVM=1;
 ::              added by mount_aivm.bat, which can also add it to an imported image
-:: The CRs of cmd's line endings are stripped at boot. (win_ai_lab's /mnt/d is the
-:: same on every lab PC, so it is a fileSystems entry in gpu-llama-win-ai-lab.nix.)
+:: The CRs of cmd's line endings are stripped at boot.
+if exist D:\ (
+    echo Writing /var/lib/aivm/mounts: /mnt/d D:
+    echo /mnt/d D:| wsl.exe -d %DISTRONAME% -u root -- sh -c "mkdir -p /var/lib/aivm && cat > /var/lib/aivm/mounts"
+    if errorlevel 1 (
+        echo ERROR: writing the mount list failed.
+        exit /b 1
+    )
+)
 if "%MOUNT_AIVM%"=="1" (
     call "%~dp0mount_aivm.bat" %DISTRONAME%
     if errorlevel 1 exit /b 1
@@ -185,12 +184,8 @@ wsl.exe --shutdown
 :: rebuild-on-boot (nix/all/autobuild.nix) pulls it on every following start.
 :: Done only now because git comes with the new generation (core.nix), which the
 :: pristine NixOS-WSL does not have.
-:: The reset (without --hard) points main at origin/main but leaves the files as the
-:: build copied them: whatever differs from UPDATE_REPO shows up as a local change.
-:: Without it, main has no commits and every file is untracked, and git pull refuses
-:: to overwrite untracked files even when identical, so no boot would ever rebuild.
 echo Setting up auto update from %UPDATE_REPO% ...
-wsl.exe -d %DISTRONAME% -u root -- sh -c "cd /etc/nixos && git init -b main && git remote add origin %UPDATE_REPO% && git fetch origin main && git reset origin/main"
+wsl.exe -d %DISTRONAME% -u root -- sh -c "cd /etc/nixos && git init -b main && git remote add origin %UPDATE_REPO%"
 if errorlevel 1 (
     echo ERROR: setting up auto update failed.
     exit /b 1
