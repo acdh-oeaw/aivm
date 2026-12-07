@@ -14,9 +14,11 @@ fi
 echo "importing"
 
 set +e
+
 incus image delete aivm-img 2> /dev/null
 
 set -e
+
 incus image import "$IMG_PATH" --alias aivm-img
 incus init aivm-img aivm --vm \
   --config limits.cpu=4 \
