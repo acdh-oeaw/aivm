@@ -155,7 +155,7 @@ non-lazy, step by step of the lazy above
 curl -o /tmp/aivm-img.tar.gz https://oeawcloud.oeaw.ac.at/public.php/dav/files/AzNM3TAAYXrt7yx
 
 # import
-incus image import "$IMG_PATH" --alias aivm-img
+incus image import /tmp/aivm-img.tar.gz --alias aivm-img
 incus init aivm-img aivm --vm \
   --config limits.cpu=4 \
   --config limits.memory=8GiB \
