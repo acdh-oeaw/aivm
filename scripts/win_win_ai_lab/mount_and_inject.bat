@@ -16,7 +16,7 @@ if not defined DISTRONAME set "DISTRONAME=aivm"
 :: Shared folder. wsl-isolation-win-win-ai-lab.nix mounts whatever the root-owned
 :: /var/lib/aivm/mounts lists ("<mount point> <Windows path>" per line) at every boot;
 :: to change it later, edit that file as root and restart the distro. A repeated run
-:: adds the line again, which the mount service skips (already mounted).
+:: adds the line again, which is harmless: the last line per mount point wins.
 call "%~dp0mount_aivm.bat" %DISTRONAME%
 if errorlevel 1 (
     echo ERROR: sharing %USERPROFILE%\aivm failed.
