@@ -93,14 +93,18 @@ irm https://raw.githubusercontent.com/acdh-oeaw/aivm/refs/heads/main/scripts/win
 
 non-lazy, step by step of the lazy above
 ```
+# download
 curl.exe -L -o $env:USERPROFILE\Downloads\aivm.wsl https://oeawcloud.oeaw.ac.at/public.php/dav/files/fze8BJixKYXLjFL
 
+# import
 wsl --install --from-file $env:USERPROFILE\Downloads\aivm.wsl --name aivm --no-launch
 
+# set up shared folder
 mkdir ~\aivm
 wsl -d aivm -u root -- sh -c "mkdir -p /var/lib/aivm && echo '/mnt/aivm $env:USERPROFILE\aivm' >> /var/lib/aivm/mounts"
 wsl -d aivm -u root -- systemctl restart aivm-mounts
 
+# remove downloaded image file
 del $env:USERPROFILE\Downloads\aivm.wsl
 ```
 
@@ -147,19 +151,22 @@ curl -fsS https://raw.githubusercontent.com/acdh-oeaw/aivm/refs/heads/main/scrip
 
 non-lazy, step by step of the lazy above
 ```
+# download
 curl -o /tmp/aivm-img.tar.gz https://oeawcloud.oeaw.ac.at/public.php/dav/files/AzNM3TAAYXrt7yx
 
+# import
 incus image import "$IMG_PATH" --alias aivm-img
-
 incus init aivm-img aivm --vm \
   --config limits.cpu=4 \
   --config limits.memory=8GiB \
   --device root,size=100GiB \
   --config security.secureboot=false
 
+# set up shared folder
 mkdir -p "$HOME"/aivm
 incus config device add aivm share disk source="$HOME"/aivm path=/mnt/aivm/
 
+# remove downloaded image file
 rm /tmp/aivm-img.tar.gz
 ```
 
