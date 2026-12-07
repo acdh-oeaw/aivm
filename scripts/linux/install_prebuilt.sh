@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
 
-set -e
+IMG_PATH=/tmp/aivm-img.tar.gz
 
-IMG_PATH=/tmp/aivm.tar.gz
+set -e
 
 echo "downloading"
 if [ -f "$IMG_PATH" ]; then
@@ -12,7 +12,11 @@ else
 fi
 
 echo "importing"
-#incus image delete aivm-img
+
+set +e
+incus image delete aivm-img 2> /dev/null
+
+set -e
 incus image import "$IMG_PATH" --alias aivm-img
 incus init aivm-img aivm --vm \
   --config limits.cpu=4 \
