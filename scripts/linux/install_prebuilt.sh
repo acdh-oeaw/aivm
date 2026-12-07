@@ -12,7 +12,7 @@ else
 fi
 
 echo "importing"
-incus image delete aivm-img
+#incus image delete aivm-img
 incus image import "$IMG_PATH" --alias aivm-img
 incus init aivm-img aivm --vm \
   --config limits.cpu=4 \
