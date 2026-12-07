@@ -328,7 +328,7 @@ also run
 ```
 
 If you want to add a custom shared folder, adapt the following (beware to not mount 
-"C:\Proram Files" as that could allow the agent to gain root rights). After adding a mount, you 
+"C:\Program Files" as that could allow the agent to gain root rights). After adding a mount, you 
 need to shut down the VM and restart it.
 
 ```
