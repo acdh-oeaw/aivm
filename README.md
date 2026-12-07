@@ -75,8 +75,10 @@ If you have trouble, ask our admins.
 The hypervisor on Linux is incus. Install it by following the instructions at:
 https://linuxcontainers.org/incus/docs/main/installing/#installing 
 
-Usually you'll need to do `incus admin init`. Also, it is recommended to set up incus in a non-root
-way and use BTRFS as storage backed for automatic deduplication.
+You'll need to do `incus admin init`, where it's recommended to follow their defaults. If possible
+with your host OS, it's recommended to use `BTRFS` or `ZFS` as storage backend driver, as that
+offers automatic deduplication which saves significant disk usage when dealing with multiple VMs and
+copies. Also, it is recommended to set up incus so that you can use as non-root.
 
 # How to use a pre-built VM
 
@@ -133,7 +135,7 @@ use WSL, ask your agent or see the documentation.
 
 ## linux
 
-The currently built image resides at https://oeawcloud.oeaw.ac.at/index.php/s/jsjkRarXL6RYtMt
+The currently built image resides at https://oeawcloud.oeaw.ac.at/index.php/s/AzNM3TAAYXrt7yx
 
 lazy install script (downloads and installs the VM, creates shared folder at `~/aivm`)
 ```
@@ -142,11 +144,20 @@ curl -fsS https://raw.githubusercontent.com/acdh-oeaw/aivm/refs/heads/main/scrip
 
 non-lazy, step by step of the lazy above
 ```
-curl -o /tmp/aivm.tar.xz https://oeawcloud.oeaw.ac.at/public.php/dav/files/jsjkRarXL6RYtMt
-incus import /tmp/aivm.tar.xz aivm
+curl -o /tmp/aivm-img.tar.gz https://oeawcloud.oeaw.ac.at/public.php/dav/files/AzNM3TAAYXrt7yx
+
+incus image import "$IMG_PATH" --alias aivm-img
+
+incus init aivm-img aivm --vm \
+  --config limits.cpu=4 \
+  --config limits.memory=8GiB \
+  --device root,size=100GiB \
+  --config security.secureboot=false
+
 mkdir -p "$HOME"/aivm
 incus config device add aivm share disk source="$HOME"/aivm path=/mnt/aivm/
-rm /tmp/aivm.tar.xz
+
+rm /tmp/aivm-img.tar.gz
 ```
 
 verify that you see the VM 'aivm'
