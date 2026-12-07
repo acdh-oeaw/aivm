@@ -13,7 +13,7 @@ set "UPDATE_REPO=https://github.com/acdh-oeaw/aivm-nix-win-ai-lab.git"
 set "REBUILD_OPTS=--option extra-substituters https://cache.nixos-cuda.org --option extra-trusted-public-keys cache.nixos-cuda.org:74DUi4Ye579gUqzH4ziL9IyiJBlDpMRn9MBN8oNan9M="
 
 :: The result is a public image: share %USERPROFILE%\aivm and pass the tokens from
-:: scripts\.env with scripts\win_win_ai_lab\inject_and_wire.bat. A caller may set
+:: scripts\.env with scripts\win_win_ai_lab\mount_and_inject.bat. A caller may set
 :: DISTRONAME first.
 if not defined DISTRONAME set "DISTRONAME=aivm"
 

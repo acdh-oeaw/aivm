@@ -8,7 +8,7 @@ chcp 65001 >nul
 :: image alike, and can be run again, e.g. after changing scripts\.env.
 ::   - shares %USERPROFILE%\aivm as /mnt/aivm (via mount_aivm.bat)
 ::   - writes the tokens from scripts\.env into the agent's ~/.profile
-:: Usage: inject_and_wire.bat [distribution name, default aivm]
+:: Usage: mount_and_inject.bat [distribution name, default aivm]
 
 set "DISTRONAME=%~1"
 if not defined DISTRONAME set "DISTRONAME=aivm"
@@ -40,15 +40,17 @@ for /f "usebackq eol=# tokens=1,* delims==" %%A in ("%ENVFILE%") do (
 
 :: Replaces the export lines of an earlier run instead of adding more. Written back
 :: with cat > rather than moved into place, so .profile keeps its owner (agent).
+:: -e, not --: with -- the command goes through root's login shell first, which
+:: expands $f (unset there) before sh -c ever sees it.
 echo Writing authentication tokens into the VM ...
 (
     echo export CLAUDE_CODE_OAUTH_TOKEN=%CLAUDE_CODE_OAUTH_TOKEN%
     echo export DHINFRA_API_KEY=%DHINFRA_API_KEY%
-) | wsl.exe -d %DISTRONAME% -u root -- sh -c "f=/home/agent/.profile; touch $f; grep -v -e '^export CLAUDE_CODE_OAUTH_TOKEN=' -e '^export DHINFRA_API_KEY=' $f > $f.new; sed 's/\r$//' >> $f.new && cat $f.new > $f && rm $f.new && chown agent $f"
+) | wsl.exe -d %DISTRONAME% -u root -e sh -c "f=/home/agent/.profile; touch $f; grep -v -e '^export CLAUDE_CODE_OAUTH_TOKEN=' -e '^export DHINFRA_API_KEY=' $f > $f.new; sed 's/\r$//' >> $f.new && cat $f.new > $f && rm $f.new && chown agent $f"
 if errorlevel 1 (
     echo ERROR: writing authentication tokens failed.
     exit /b 1
 )
 
-echo Done. Start it with: wsl -d %DISTRONAME%
+echo Done.
 exit /b 0

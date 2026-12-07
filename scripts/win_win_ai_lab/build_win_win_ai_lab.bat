@@ -11,7 +11,7 @@ chcp 65001 >nul
 ::   REBUILD_OPTS  extra arguments for the first nixos-rebuild, may be empty
 ::   DISTRONAME    name of the WSL distribution. Default aivm.
 :: The result holds nothing of this host or user, so it can be exported and handed on
-:: as it is: no /mnt/aivm share, no tokens. inject_and_wire.bat adds both, here or on
+:: as it is: no /mnt/aivm share, no tokens. mount_and_inject.bat adds both, here or on
 :: the host an exported image is imported on.
 if not defined DISTRONAME set "DISTRONAME=aivm"
 if not defined VARIANT (
