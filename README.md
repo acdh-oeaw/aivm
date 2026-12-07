@@ -319,13 +319,13 @@ Then
 .\build.bat
 ```
 
-This script creates a shared folder on the host at `C:\Users\<YOUR_USER>\aivm` and is mounted into 
-the VM at `/mnt/aivm`. In the case of the AI lab PCs, the d drive is mounted at `/mnt/d` too.
-
-The shared folders other than `/mnt/d` are listed in `/var/lib/aivm/mounts` inside the VM, one per line as
-`<mount point> <Windows path>`, and mounted on every start. To share a different or an
-additional folder, edit that file as root (e.g. add `/mnt/data E:\data`) and restart the VM
-with `wsl --shutdown`. Mount points must be directly below `/mnt/`.
+If you want to add a shared folder (by default host folder `C:\Users\<YOUR_USER>\aivm` and mounted
+into the VM at `/mnt/aivm`, and in the case of the AI lab PCs, the d drive is mounted at `/mnt/d`
+too.), and inject environment variables persisted under [./scripts/.env](./scripts/.env), you may
+also run
+```
+.\inject_and_wire.bat
+```
 
 ## linux
 
@@ -334,7 +334,12 @@ cd scripts/linux/
 ./build.sh
 ```
 
-This script creates a shared folder on the host at `~/aivm` and is mounted into the VM at `/mnt/aivm`
+If you want to add a shared folder (by default host folder `~/aivm` and mounted into the VM at
+`/mnt/aivm`), and inject environment variables persisted under [./scripts/.env](./scripts/.env), you
+may also run
+```
+./inject_and_wire.sh
+```
 
 ## nix configs
 
