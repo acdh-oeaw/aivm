@@ -2,17 +2,22 @@
 
 set -e
 
-IMG_PATH=/tmp/aivm.tar.xz
+IMG_PATH=/tmp/aivm.tar.gz
 
 echo "downloading"
 if [ -f "$IMG_PATH" ]; then
   echo "already existing image at ${IMG_PATH}, using that"
 else
-  curl -o "$IMG_PATH" https://oeawcloud.oeaw.ac.at/public.php/dav/files/jsjkRarXL6RYtMt
+  curl -o "$IMG_PATH" https://oeawcloud.oeaw.ac.at/public.php/dav/files/AzNM3TAAYXrt7yx
 fi
 
 echo "importing"
-incus import "$IMG_PATH" aivm
+incus image import "$IMG_PATH" --alias aivm-img
+incus init aivm-img --vm \
+  --config limits.cpu=4 \
+  --config limits.memory=8GiB \
+  --device root,size=100GiB \
+  --config security.secureboot=false
 
 echo "setting up shared folder"
 mkdir -p "$HOME"/aivm
