@@ -349,6 +349,11 @@ may also run
 ./mount_and_inject.sh
 ```
 
+If you want to add a custom shared folder, adapt the following
+```
+incus config device add aivm share disk source=/home/<YOUR_USER>/Desktop path=/mnt/desktop
+```
+
 ## nix configs
 
 As much as possible is defined through the nix files under [./nix/all/](./nix/all/), while some
