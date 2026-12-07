@@ -9,15 +9,11 @@ chcp 65001 >nul
 ::   UPDATE_REPO   repository /etc/nixos is fetched from on every boot
 ::                 (nix/all/autobuild.nix: git pull origin main, nixos-rebuild switch)
 ::   REBUILD_OPTS  extra arguments for the first nixos-rebuild, may be empty
-::   MOUNT_AIVM    1: share %USERPROFILE%\aivm as /mnt/aivm (via mount_aivm.bat),
-::                 0: leave it out, e.g. for an image that is exported and handed on;
-::                 run mount_aivm.bat on the target host then. Default 1.
-::   PASS_ENV      1: write the tokens from scripts\.env into the agent's ~/.profile,
-::                 0: leave them out. Default 1.
 ::   DISTRONAME    name of the WSL distribution. Default aivm.
+:: The result holds nothing of this host or user, so it can be exported and handed on
+:: as it is: no /mnt/aivm share, no tokens. inject_and_wire.bat adds both, here or on
+:: the host an exported image is imported on.
 if not defined DISTRONAME set "DISTRONAME=aivm"
-if not defined MOUNT_AIVM set "MOUNT_AIVM=1"
-if not defined PASS_ENV set "PASS_ENV=1"
 if not defined VARIANT (
     echo ERROR: VARIANT is not set; run scripts\win\build.bat or scripts\win_ai_lab\build.bat.
     exit /b 1
@@ -36,19 +32,6 @@ call "%~dp0copy_to_custom.bat"
 if errorlevel 1 (
     echo ERROR: copy_to_custom.bat failed.
     exit /b 1
-)
-
-:: Authentication tokens: loaded from scripts/.env (same file scripts/linux/build.sh
-:: reads), forwarded into the VM near the end. A missing file or var just ends up
-:: empty, same as the linux script. Skipped with PASS_ENV=0.
-set "CLAUDE_CODE_OAUTH_TOKEN="
-set "DHINFRA_API_KEY="
-set "ENVFILE=%~dp0..\.env"
-if "%PASS_ENV%"=="1" if exist "%ENVFILE%" (
-    for /f "usebackq eol=# tokens=1,* delims==" %%A in ("%ENVFILE%") do (
-        if "%%A"=="CLAUDE_CODE_OAUTH_TOKEN" set "CLAUDE_CODE_OAUTH_TOKEN=%%B"
-        if "%%A"=="DHINFRA_API_KEY" set "DHINFRA_API_KEY=%%B"
-    )
 )
 
 :: download
@@ -127,21 +110,6 @@ if errorlevel 1 (
     exit /b 1
 )
 
-:: Windows folders shared read/write with the user "agent". They depend on this host,
-:: so they are not in the Nix config: wsl-isolation-win-win-ai-lab.nix mounts whatever
-:: /var/lib/aivm/mounts lists ("<mount point> <Windows path>" per line) at every boot.
-:: To change them later, edit that file as root and restart the distro.
-::   /mnt/aivm  %USERPROFILE%\aivm, the agent's workspace, only with MOUNT_AIVM=1;
-::              added by mount_aivm.bat, which can also add it to an imported image
-:: The CRs of cmd's line endings are stripped at boot. (win_ai_lab's /mnt/d is the
-:: same on every lab PC, so it is a fileSystems entry in gpu-llama-win-ai-lab.nix.)
-if "%MOUNT_AIVM%"=="1" (
-    call "%~dp0mount_aivm.bat" %DISTRONAME%
-    if errorlevel 1 exit /b 1
-) else (
-    echo Skipping the /mnt/aivm share ^(MOUNT_AIVM=%MOUNT_AIVM%^).
-)
-
 :: nixos-unstable channel: agents.nix takes OpenCode from it
 :: (the 26.05 one segfaults).
 echo Adding the nixos-unstable channel ...
@@ -190,26 +158,12 @@ wsl.exe --shutdown
 :: Without it, main has no commits and every file is untracked, and git pull refuses
 :: to overwrite untracked files even when identical, so no boot would ever rebuild.
 echo Setting up auto update from %UPDATE_REPO% ...
-wsl.exe -d %DISTRONAME% -u root -- sh -c "cd /etc/nixos && git init -b main && git remote add origin %UPDATE_REPO% && git fetch origin main && git reset origin/main"
+wsl.exe -d %DISTRONAME% -u root -- sh -c "cd /etc/nixos && git init -b main > /dev/null && git remote add origin %UPDATE_REPO% && git fetch origin main  > /dev/null && git reset origin/main"
 if errorlevel 1 (
     echo ERROR: setting up auto update failed.
     exit /b 1
 )
 
-if "%PASS_ENV%"=="1" (
-    echo Writing authentication tokens into the VM ...
-    (
-        echo export CLAUDE_CODE_OAUTH_TOKEN=%CLAUDE_CODE_OAUTH_TOKEN%
-        echo export DHINFRA_API_KEY=%DHINFRA_API_KEY%
-    ) | wsl.exe -d %DISTRONAME% -u root -- sh -c "sed 's/\r$//' >> /home/agent/.profile"
-    if errorlevel 1 (
-        echo ERROR: writing authentication tokens failed.
-        exit /b 1
-    )
-) else (
-    echo Skipping authentication tokens ^(PASS_ENV=%PASS_ENV%^).
-)
-
-echo Done. Start it with: wsl -d %DISTRONAME%
+echo Finished building.
 
 endlocal
