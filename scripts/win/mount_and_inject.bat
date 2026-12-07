@@ -1,8 +1,8 @@
 @echo off
 
 :: Shares %USERPROFILE%\aivm and passes the tokens from scripts\.env into the win
-:: distribution; the steps are in scripts\win_win_ai_lab\inject_and_wire.bat.
-:: Usage: inject_and_wire.bat [distribution name, default aivm]
+:: distribution; the steps are in scripts\win_win_ai_lab\mount_and_inject.bat.
+:: Usage: mount_and_inject.bat [distribution name, default aivm]
 
-call "%~dp0..\win_win_ai_lab\inject_and_wire.bat" %*
+call "%~dp0..\win_win_ai_lab\mount_and_inject.bat" %*
 exit /b %errorlevel%

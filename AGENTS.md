@@ -94,7 +94,7 @@ Windows and the LAN: interop disabled, Windows drives root-only, nftables rules,
 pinned. The only Windows folders the agent can reach are the ones listed in the root-owned
 `/var/lib/aivm/mounts`, which a boot service mounts. The build script leaves it empty
 and passes no tokens, so its image is public and can be handed on;
-`scripts/win_win_ai_lab/inject_and_wire.bat` adds the host's share and the tokens from
+`scripts/win_win_ai_lab/mount_and_inject.bat` adds the host's share and the tokens from
 `scripts/.env` afterwards, to a locally built or an imported image alike. Host-specific
 paths are deliberately kept out of the Nix config, so it evaluates the same on every
 Windows machine. The one exception is `win_ai_lab`'s D: at

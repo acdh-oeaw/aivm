@@ -3,7 +3,7 @@ setlocal
 
 :: Exports a win or win_ai_lab WSL distribution as aivm.wsl into the current directory,
 :: for handing on. A build holds nothing of its host or user; after importing the
-:: image, run inject_and_wire.bat on the target host.
+:: image, run mount_and_inject.bat on the target host.
 :: Usage: export.bat [distribution name, default aivm]
 
 set "DISTRONAME=%~1"
