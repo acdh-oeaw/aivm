@@ -13,7 +13,7 @@ fi
 
 echo "importing"
 incus image import "$IMG_PATH" --alias aivm-img
-incus init aivm-img --vm \
+incus init aivm-img aivm --vm \
   --config limits.cpu=4 \
   --config limits.memory=8GiB \
   --device root,size=100GiB \
