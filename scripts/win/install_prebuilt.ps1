@@ -29,6 +29,4 @@
     wsl.exe --terminate aivm | Out-Null
 
     Remove-Item $img
-
-    Write-Host "done. You may enter the VM with: wsl -d aivm"
 }
