@@ -319,12 +319,20 @@ Then
 .\build.bat
 ```
 
-If you want to add a shared folder (by default host folder `C:\Users\<YOUR_USER>\aivm` and mounted
+If you want to add the default shared folder (host folder `C:\Users\<YOUR_USER>\aivm` and mounted
 into the VM at `/mnt/aivm`, and in the case of the AI lab PCs, the d drive is mounted at `/mnt/d`
 too.), and inject environment variables persisted under [./scripts/.env](./scripts/.env), you may
 also run
 ```
 .\mount_and_inject.bat
+```
+
+If you want to add a custom shared folder, adapt the following (beware to not mount 
+"C:\Proram Files" as that could allow the agent to gain root rights). After adding a mount, you 
+need to shut down the VM and restart it.
+
+```
+echo "/mnt/desktop C:\Users\<YOUR_USER>\Desktop\"| wsl.exe -d aivm -u root -- sh -c "mkdir -p /var/lib/aivm && cat >> /var/lib/aivm/mounts"
 ```
 
 ## linux
@@ -334,7 +342,7 @@ cd scripts/linux/
 ./build.sh
 ```
 
-If you want to add a shared folder (by default host folder `~/aivm` and mounted into the VM at
+If you want to add default shared folder (host folder `~/aivm` and mounted into the VM at
 `/mnt/aivm`), and inject environment variables persisted under [./scripts/.env](./scripts/.env), you
 may also run
 ```
