@@ -324,7 +324,7 @@ into the VM at `/mnt/aivm`, and in the case of the AI lab PCs, the d drive is mo
 too.), and inject environment variables persisted under [./scripts/.env](./scripts/.env), you may
 also run
 ```
-.\inject_and_wire.bat
+.\mount_and_inject.bat
 ```
 
 ## linux
@@ -338,7 +338,7 @@ If you want to add a shared folder (by default host folder `~/aivm` and mounted 
 `/mnt/aivm`), and inject environment variables persisted under [./scripts/.env](./scripts/.env), you
 may also run
 ```
-./inject_and_wire.sh
+./mount_and_inject.sh
 ```
 
 ## nix configs
