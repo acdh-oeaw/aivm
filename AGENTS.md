@@ -76,6 +76,14 @@ an entry nothing answers on); and a change to `configs/` only reaches a VM that 
 again. A folder that is meant to be created empty is marked with a `.gitkeep` file, since
 git cannot track an empty folder; the build scripts delete those after copying.
 
+**Skills render from Nix into one shared tree.** `nix/all/agent-skills.nix` renders the
+`agentSkills` option (skill id -> SKILL.md content) into an immutable store tree and links
+each skill into `/home/agent/.agents/skills/`, the location pi, codex and opencode read
+natively, plus separately per skill into `~/.claude/skills/` — Claude Code has no
+`~/.agents/skills` discovery but honors per-skill symlinks in its own folder. The links
+are `L+` tmpfiles entries, so a new skill is picked up at the next boot's self-rebuild,
+and session-local skills an agent installs land next to the links and die with the VM.
+
 **The VM rebuilds itself.** `autobuild.nix` runs `nixos-rebuild switch` on every boot, from
 `/etc/nixos` only. `linux` used to additionally import `/mnt/aivm/additions.nix` when that
 file existed, so an agent could make a package change permanent by writing to the shared

@@ -36,6 +36,10 @@ call :copy all\agents.nix linux\ || exit /b 1
 call :copy all\agents.nix win\ || exit /b 1
 call :copy all\agents.nix win_ai_lab\ || exit /b 1
 
+call :copy all\agent-skills.nix linux\ || exit /b 1
+call :copy all\agent-skills.nix win\ || exit /b 1
+call :copy all\agent-skills.nix win_ai_lab\ || exit /b 1
+
 call :copy all\user-separation.nix linux\ || exit /b 1
 call :copy all\user-separation.nix win\ || exit /b 1
 call :copy all\user-separation.nix win_ai_lab\ || exit /b 1
