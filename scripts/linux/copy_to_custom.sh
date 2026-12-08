@@ -20,6 +20,10 @@ cp ../../nix/all/agents.nix ../../nix/linux/
 cp ../../nix/all/agents.nix ../../nix/win/
 cp ../../nix/all/agents.nix ../../nix/win_ai_lab/
 
+cp ../../nix/all/agent-skills.nix ../../nix/linux/
+cp ../../nix/all/agent-skills.nix ../../nix/win/
+cp ../../nix/all/agent-skills.nix ../../nix/win_ai_lab/
+
 cp ../../nix/all/user-separation.nix ../../nix/linux/
 cp ../../nix/all/user-separation.nix ../../nix/win/
 cp ../../nix/all/user-separation.nix ../../nix/win_ai_lab/
