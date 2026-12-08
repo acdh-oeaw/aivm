@@ -191,6 +191,11 @@ first and second shell, type the following or press `ctrl-d`
 exit
 ```
 
+If You're in the root shell and want to enter a shell as user `agent` again
+```
+su - agent
+```
+
 After leaving the VM, to shut down
 ```
 incus stop aivm
