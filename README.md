@@ -26,18 +26,18 @@ permissions available to carry out its task, while being locked inside a virtual
 from the host computer. **This does not mean that no damage can be done. The human user is
 still responsible for all agent's actions.**
 
-This repo builds the VM with its dependencies, wires up automatic updating, and allows for
-customization. The linux distro running as the guest OS was decided to be
-[NixOS](https://nixos.org/), since that allows for declarative provisioning, git versioning and
-collaboration.
+This repo serves the official documentation, builds the VMs with their dependencies, wires up
+automatic updating, and allows for customization. The linux distro running as the guest OS was
+decided to be [NixOS](https://nixos.org/), since that enables declarative provisioning, git
+versioning and collaboration.
 
 There are currently three variants:
-- 'linux': for linux hosts, virtualization carried out by
+- **linux**: for linux hosts, virtualization carried out by
   [incus](https://linuxcontainers.org/incus/introduction/)
-- 'win': for regular windows hosts, virtualization carried out by Windows' native
+- **win**: for regular windows hosts, virtualization carried out by Windows' native
   [WSL2](https://learn.microsoft.com/en-us/windows/wsl/about)
-- 'win_ai_lab': for the windows hosts in the AI lab, mostly identical to the 'win' variant, but with
-  added GPU and llama support for local inference.
+- **win_ai_lab**: for the windows hosts in the AI lab, mostly identical to the 'win' variant, but
+  with added GPU and llama support for local inference.
 
 Repo structure:
 - [./scripts/](./scripts/): contains the build and helper scripts for setting up a VM
@@ -61,39 +61,61 @@ The currently built image resides at
 
 To download:
 
+## linux
+
+The hypervisor on Linux is incus. Install it by following the instructions at:
+https://linuxcontainers.org/incus/docs/main/installing/#installing 
+
+You'll need to do `incus admin init`, where it's recommended to follow their defaults. If possible
+with your host OS, it's recommended to use `BTRFS` or `ZFS` as storage backend driver, as that
+offers automatic deduplication which saves significant disk usage when dealing with multiple VMs and
+copies. Also, it is recommended to set up incus so that you can use as non-root.
+
+# How to use a pre-built VM
+
+## windows
+
+The currently built image resides at https://oeawcloud.oeaw.ac.at/index.php/s/fze8BJixKYXLjFL
+
+lazy one-liner, open `PowerShell` and copy-paste this
 ```
-curl.exe -L -o aivm.wsl https://oeawcloud.oeaw.ac.at/public.php/dav/files/fze8BJixKYXLjFL
+irm https://raw.githubusercontent.com/acdh-oeaw/aivm/refs/heads/main/scripts/win/install_prebuilt.ps1 | iex
 ```
 
-install 
+non-lazy, step by step of the lazy above
 
 ```
-wsl --install --from-file .\aivm.wsl --name aivm --no-launch
+# download
+curl.exe -L -o $env:USERPROFILE\Downloads\aivm.wsl https://oeawcloud.oeaw.ac.at/public.php/dav/files/fze8BJixKYXLjFL
+
+# import
+wsl --install --from-file $env:USERPROFILE\Downloads\aivm.wsl --name aivm --no-launch
+
+# set up shared folder
+mkdir ~\aivm
+wsl -d aivm -u root -- sh -c "mkdir -p /var/lib/aivm && echo '/mnt/aivm $env:USERPROFILE\aivm' >> /var/lib/aivm/mounts"
+wsl -d aivm -u root -- systemctl restart aivm-mounts
+
+# remove downloaded image file
+del $env:USERPROFILE\Downloads\aivm.wsl
 ```
 
-Download and run this script to create a shared folder (On your host under
-`C:\Users\<YOUR_USER>\aivm`)
+After this, when opening your start menu on windows and typing in `aivm` you can open the VM as an
+app (Beware to select `aivm` shown under Apps, and not potentially `aivm.wsl` which is the
+downloaded wsl file). After closing the last window of this app, the VM should be shut down
+automatically.
 
-```
-curl.exe -fsSLo "$env:TEMP\mount_aivm.bat" https://raw.githubusercontent.com/acdh-oeaw/aivm/main/scripts/win_win_ai_lab/mount_aivm.bat; & "$env:TEMP\mount_aivm.bat"
-```
-
-verify that you see the VM 'aivm'
-```
-wsl --list
-```
-
-start and enter
-```
-wsl -d aivm
-```
-This logs you in as `agent`, an unprivileged user. For a root shell instead (e.g. to edit
-`/etc/nixos` by hand)
+If you need a root shell, open `PowerShell` and type in
 ```
 wsl -d aivm -u root
 ```
 
-After leaving the VM, to shut down
+To leave, type the following or press `ctrl-d`
+```
+exit
+```
+
+If necessary, to manually shut down the VM
 ```
 wsl --terminate aivm
 ```
@@ -103,13 +125,16 @@ To delete a VM
 wsl --unregister aivm
 ```
 
-This setup aims to be as minimalistic as possible regarding the virtualization itself. Most
-configuration happens inside the controlled VM with nix. For more information on how to use WSL, ask
-your agent or see the documentation.
+For use of the VM itself, see [usage inside the VM](#usage-inside-the-vm), for authenticating your
+agents at a LLM API, see [LLM API authentication](#llm-api-authentication).
+
+This setup aims to be as minimalistic as possible regarding the virtualization and build process
+itself. Most configuration happens inside the controlled VM with nix. For more information on how to
+use WSL, ask your agent or see the documentation.
 
 ## linux
 
-prerequisite: have incus installed: https://linuxcontainers.org/incus/docs/main/installing/#installing
+The currently built image resides at https://oeawcloud.oeaw.ac.at/index.php/s/AzNM3TAAYXrt7yx
 
 The currently built image resides at https://oeawcloud.oeaw.ac.at/index.php/s/b3kWTGRgrpt2sPR 
 
@@ -118,9 +143,25 @@ To download:
 curl -L -o aivm.tar.xz https://oeawcloud.oeaw.ac.at/public.php/dav/files/jsjkRarXL6RYtMt
 ```
 
-import
+non-lazy, step by step of the lazy above
 ```
-incus import aivm.tar.xz aivm
+# download
+curl -o /tmp/aivm-img.tar.gz https://oeawcloud.oeaw.ac.at/public.php/dav/files/AzNM3TAAYXrt7yx
+
+# import
+incus image import /tmp/aivm-img.tar.gz --alias aivm-img
+incus init aivm-img aivm --vm \
+  --config limits.cpu=4 \
+  --config limits.memory=8GiB \
+  --device root,size=100GiB \
+  --config security.secureboot=false
+
+# set up shared folder
+mkdir -p "$HOME"/aivm
+incus config device add aivm share disk source="$HOME"/aivm path=/mnt/aivm/
+
+# remove downloaded image file
+rm /tmp/aivm-img.tar.gz
 ```
 
 add shared folder
@@ -143,10 +184,16 @@ wait a few seonds (roughly 10-20)
 ```
 incus exec aivm -- bash
 ```
-This logs you in as `agent`, an unprivileged user. For a root shell instead (e.g. to edit
-`/etc/nixos` by hand), simply exit the first shell and you will be dropped into a root shell
+
+For a root shell, simply exit the first shell and you will be dropped into a root shell. To exit the
+first and second shell, type the following or press `ctrl-d`
 ```
-exit # or ctrl-d
+exit
+```
+
+If You're in the root shell and want to enter a shell as user `agent` again
+```
+su - agent
 ```
 
 After leaving the VM, to shut down
@@ -164,13 +211,17 @@ To delete a VM
 incus delete aivm
 ```
 
-This setup aims to be as minimalistic as possible regarding the virtualization itself. Most
-configuration happens inside the controlled VM with nix. For more information on how to use incus,
-ask your agent or see the documentation.
+For use of the VM itself, see [usage inside the VM](#usage-inside-the-vm), for authenticating your
+agents at a LLM API, see [LLM API authentication](#llm-api-authentication).
+
+This setup aims to be as minimalistic as possible regarding the virtualization and build process
+itself. Most configuration happens inside the controlled VM with nix. For more information on how to
+use incus, ask your agent or see the documentation.
 
 # usage inside the VM
 
-Three pre-defined agents are available, to launch one, run either `claude`, `opencode`, or `pi`.
+Four agents are available, pre-configured and with the ACDH's AI policy integrated as top level
+agent instruction. To launch one, run either `claude`, `codex`, `opencode`, or `pi`.
 
 **For questions on the usage of the agent and of the VM, it's best to ask the agent directly.
 Necessary context information on the VM setup has been provided to the agent with hard-coded
@@ -196,13 +247,13 @@ second shell is automatically root).
 
 # authentication
 
-Authentication with claude code can be done by simpling starting `claude` and following the
-instructions.
+Authentication with claude code or codex can be done by simpling starting `claude` or `codex` and
+following the instructions.
 
 Alternatively, you may also use authentication tokens for increased reproducibility or if the
 provider requires it. Currently this VM supports DH Infra and claude code tokens. These are used
-inside the VM with the environment variables `DHINFRA_API_KEY` and `CLAUDE_CODE_OAUTH_TOKEN`. You
-can set them in one of the two following ways.
+inside the VM with the environment variables `DHINFRA_API_KEY` (enabled in `opencode` and `pi`) and
+`CLAUDE_CODE_OAUTH_TOKEN` for `claude`. You can set them in one of the two following ways.
 
 ## Injecting vars into a pre-existing and running VW:
 
@@ -238,7 +289,14 @@ CLAUDE_CODE_OAUTH_TOKEN=<INSERT_TOKEN_HERE>
 
 # how to build and adapt a VM
 
-Pull this repo and its submodules
+Please be aware, that the overall approach of this virtualization provisioning aims for most control
+over the **inside** of the VM. The **outside** of it, i.e. how it integrates with your host OS
+(foremost shared folders and networking) is not centrally controlled and thus susceptible to
+friction points. We offer scripts and guidance to the best of our abilities within economic means,
+but please be aware of the lack of guarantee on that part. Of course, in cases of trouble, let us
+know and we will work on it together.
+
+Clone this repo **and its submodules**
 
 ```
 git clone --recurse-submodules https://github.com/acdh-oeaw/aivm-builder.git
@@ -262,6 +320,13 @@ Then:
 .\build.bat
 ```
 
+If you want to add the default shared folder (host folder `C:\Users\<YOUR_USER>\aivm` and mounted
+into the VM at `/mnt/aivm`, and in the case of the AI lab PCs, the d drive is mounted at `/mnt/d`
+too.), and inject environment variables persisted under [./scripts/.env](./scripts/.env), you may
+also run
+```
+.\mount_and_inject.bat
+```
 This script creates a shared folder on the host at `C:\Users\<YOUR_USER>\aivm` and is mounted into 
 the VM at `/mnt/aivm`. It also shares the two VS Code folders `C:\Users\<YOUR_USER>\.vscode\extensions`
 and `C:\Users\<YOUR_USER>\vscode-remote-wsl` read-only, at the same paths under `/mnt/c` so in-VM
@@ -269,11 +334,18 @@ VS Code resolves them as on Windows; the rest of `C:` stays invisible (WSL drive
 On `win_ai_lab`, `D:\LMStudio\models` is shared read-only at `/mnt/d/LMStudio/models` if the host
 has a `D:` drive.
 
+If you want to add a custom shared folder, adapt the following (beware to not mount 
+"C:\Program Files" as that could allow the agent to gain root rights). After adding a mount, you 
+need to shut down the VM and restart it.
 The shared folders are listed in `/var/lib/aivm/mounts` inside the VM, one per line as
 `<mount point> <Windows path>`, or `ro <mount point> <Windows path>` for a read-only folder,
 and mounted on every start. To share a different or an
 additional folder, edit that file as root (e.g. add `/mnt/data E:\data`) and restart the VM
 with `wsl --shutdown`. Mount points must be below `/mnt/`.
+
+```
+echo "/mnt/desktop C:\Users\<YOUR_USER>\Desktop\"| wsl.exe -d aivm -u root -- sh -c "mkdir -p /var/lib/aivm && cat >> /var/lib/aivm/mounts"
+```
 
 ## linux
 
@@ -282,7 +354,17 @@ cd scripts/linux/
 ./build.sh
 ```
 
-This script creates a shared folder on the host at `~/aivm` and is mounted into the VM at `/mnt/aivm`
+If you want to add default shared folder (host folder `~/aivm` and mounted into the VM at
+`/mnt/aivm`), and inject environment variables persisted under [./scripts/.env](./scripts/.env), you
+may also run
+```
+./mount_and_inject.sh
+```
+
+If you want to add a custom shared folder, adapt the following
+```
+incus config device add aivm share disk source=/home/<YOUR_USER>/Desktop path=/mnt/desktop
+```
 
 ## nix configs
 
@@ -307,4 +389,55 @@ The build scripts read the update repo from that submodule, so point it at your 
 
 You may also only change the repo remote in an imported VM without building, by entering as root
 into the VM and changing the remote of the local repo at `/etc/nixos`.
+
+This works indepdently of the host and is the easier method. 
+
+Fork the respective nix repo, e.g. from https://github.com/acdh-oeaw/aivm-nix-linux to
+https://github.com/SteffRhes/aivm-nix-linux-test-fork
+
+Enter your VM as root and point your local repo to it
+```
+cd /etc/nixos
+git remote set-url origin https://github.com/SteffRhes/aivm-nix-linux-test-fork
+```
+
+And then modify the repo how you see fit and pull in if needed from upstream.
+
+### forking this build repo
+
+This requires a few more steps due to the use of git submodules. You will need to fork both this
+parent repo as well as the nix submdoule, and then point your parent repo at the correct forked
+submodule.
+
+E.g. assuming you have forked parent under https://github.com/SteffRhes/aivm-test-fork/ and only the
+linux one under https://github.com/SteffRhes/aivm-nix-linux-test-fork
+
+In your parent repo fork, remove all current submodules
+```
+git submodule deinit nix/linux nix/win nix/win_ai_lab
+git rm nix/linux nix/win nix/win_ai_lab
+git commit -m "remove submodules"
+```
+
+Point your parent to your new forked submodule. Note that because it will have the same local path
+as the previous submodule, `--force` and `git sync` will be required.
+```
+git submodule add --force https://github.com/SteffRhes/aivm-nix-linux-test-fork.git nix/linux
+git submodule sync nix/linux/
+git commit -m "add forked submodule"
+```
+
+A quirk of submodules is that at `add` time, their `HEAD` is fixed to the respective commit, so
+you'll need to set it back to the branch explicitely
+
+```
+cd nix/linux
+git checkout main
+```
+
+After this, you'll also need the change the variable in the builder scripts which inject the
+respective remote into the VM during build. This is `UPDATE_REPO` in
+[./scripts/linux/build.sh](./scripts/linux/build.sh) and
+[./scripts/win_win_ai_lab/build_win_win_ai_lab.bat](./scripts/win_win_ai_lab/build_win_win_ai_lab.bat)
+respectively.
 

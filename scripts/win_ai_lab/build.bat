@@ -19,12 +19,9 @@ if not defined UPDATE_REPO (
 :: Without it, llama.cpp (CUDA) is compiled locally.
 set "REBUILD_OPTS=--option extra-substituters https://cache.nixos-cuda.org --option extra-trusted-public-keys cache.nixos-cuda.org:74DUi4Ye579gUqzH4ziL9IyiJBlDpMRn9MBN8oNan9M="
 
-:: 1/0: share %USERPROFILE%\aivm as /mnt/aivm; pass the tokens from scripts\.env
-:: into the VM. With MOUNT_AIVM=0, add the share later with
-:: scripts\win_win_ai_lab\mount_aivm.bat. Defaults; a caller may set them first
-:: (build_and_export.bat sets both to 0), likewise DISTRONAME.
-if not defined MOUNT_AIVM set "MOUNT_AIVM=1"
-if not defined PASS_ENV set "PASS_ENV=1"
+:: The result is a public image: share %USERPROFILE%\aivm and pass the tokens from
+:: scripts\.env with scripts\win_win_ai_lab\mount_and_inject.bat. A caller may set
+:: DISTRONAME first.
 if not defined DISTRONAME set "DISTRONAME=aivm"
 
 call "%~dp0..\win_win_ai_lab\build_win_win_ai_lab.bat"

@@ -11,13 +11,6 @@ else
   VM_ID="${BASE_VM}--${VM_ID}"
   echo "$VM_ID" > .aivm
 fi
-if [[ ! -d .claude ]]; then
-  mkdir .claude
-  touch .claude/history.jsonl
-  mkdir .claude/file-history/
-  mkdir .claude/plans/
-  mkdir .claude/projects/
-fi
 
 INSTANCE_LIST=$(incus list -c n -f csv)
 FOUND=0
