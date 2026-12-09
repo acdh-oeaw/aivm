@@ -5,16 +5,22 @@ let
   uid = config.userSeparation.uid;
   gid = config.users.groups.users.gid;
 
+  # Mount options for the folders listed in mountList: owned by agent, nobody else
+  # (except root) has access. The "ro" set additionally keeps agent from writing,
+  # so it cannot plant files that Windows later runs (e.g. a malicious extension).
   agentDrvfs = "uid=${toString uid},gid=${toString gid},umask=077";
+  agentDrvfsRo = "ro,uid=${toString uid},gid=${toString gid}";
 
-  # Windows folders shared read/write with the agent. Which ones depends on the host
-  # (user name, drives), so they are not part of this config: the build script writes
-  # them to this file, one per line as "<mount point> <Windows path>", e.g.
+  # Windows folders shared with the agent. Which ones depends on the host (user
+  # name, drives), so they are not part of this config: the build script writes
+  # them to this file, one per line as "<mount point> <Windows path>", or
+  # "ro <mount point> <Windows path>" for a read-only folder, e.g.
   #   /mnt/aivm C:\Users\jane doe\aivm
-  # The path comes last and may contain spaces. If a mount point is listed more than
-  # once, its last line wins, so a folder can be re-pointed by appending a line. Read at
-  # boot, not at evaluation, so the config is identical on every host and /etc/nixos
-  # stays a plain checkout. Root-only: whatever it lists becomes writable for the agent.
+  #   ro /mnt/c/Users/jane doe/.vscode/extensions C:\Users\jane doe\.vscode\extensions
+  # The Windows path comes last and may contain spaces (as may the mount point).
+  # Read at boot, not at evaluation, so the config is identical on every host and
+  # /etc/nixos stays a plain checkout. Root-only: whatever it lists becomes visible
+  # to the agent (writable unless the line starts with "ro").
   mountList = "/var/lib/aivm/mounts";
 in
 {
@@ -26,14 +32,12 @@ in
   wsl.interop.includePath = false;
   wsl.startMenuLaunchers = false;
 
-  wsl.wslConf.automount.enabled = true;
-  wsl.wslConf.automount.root = "/win";
-  wsl.wslConf.automount.options = "uid=0,gid=0,umask=077";
-  wsl.wslConf.automount.mountFsTab = false;
+  # No Windows drive is mounted automatically, not even for root: the only Windows
+  # paths in the VM are the explicit drvfs mounts of mountList (root may mount more
+  # manually). WSLg lands at /mnt/wslg now that there is no automount root.
+  wsl.wslConf.automount.enabled = false;
 
   systemd.tmpfiles.rules = [
-    "d /win 0700 root root -"
-
     "z /mnt/wslg 0700 root root -"
   ];
 
@@ -58,17 +62,31 @@ in
     path = [ pkgs.util-linux pkgs.coreutils pkgs.gnused ];
     script = ''
       status=0
-      declare -A seen
-      # Strip a UTF-8 BOM and CRs and add a missing final newline, in case the file was
-      # saved by a Windows editor. Read
-      # bottom-up and skip mount points already seen, so the last line per mount point
-      # wins (all targets are one level below /mnt, so mount order does not matter).
-      while read -r target source; do
-        case "$target" in ""|"#"*) continue ;; esac
-        # One level below /mnt, and not WSL's own /mnt/wsl, /mnt/wslg.
-        if ! [[ "$target" =~ ^/mnt/[A-Za-z0-9_-][A-Za-z0-9_.-]*$ ]] \
-            || [ "$target" = /mnt/wsl ] || [ "$target" = /mnt/wslg ] || [ -z "$source" ]; then
-          echo "skipping invalid line: $target $source" >&2
+      # Grammar: "<mount point> <Windows path>", or "ro <mount point> <Windows
+      # path>" to mount the folder read-only for agent. " <letter>:\" cannot occur
+      # inside a Windows path component, so it splits the line uniquely and both
+      # fields may contain spaces. A UTF-8 BOM and trailing whitespace (CRs, spaces)
+      # are stripped, in case the file was saved by a Windows editor or written by
+      # cmd, whose echo appends a space to every line inside a ( ) block.
+      split='^(.*[^[:space:]])[[:space:]]+([A-Za-z]:\\.*)$'
+      target_re='^/mnt/[A-Za-z0-9_-][A-Za-z0-9_. /-]*$'
+      while IFS= read -r line; do
+        case "$line" in ""|"#"*) continue ;; esac
+        opts=${agentDrvfs}
+        if [[ "$line" == "ro "* ]]; then
+          opts=${agentDrvfsRo}
+          line=''${line#ro }
+        fi
+        if [[ "$line" =~ $split ]]; then
+          target=''${BASH_REMATCH[1]}
+          source=''${BASH_REMATCH[2]}
+        else
+          target=""
+        fi
+        # Anywhere below /mnt, and not WSL's own /mnt/wsl, /mnt/wslg.
+        if [ -z "$target" ] || [[ ! "$target" =~ $target_re ]] \
+            || [ "$target" = /mnt/wsl ] || [ "$target" = /mnt/wslg ]; then
+          echo "skipping invalid line: $line" >&2
           status=1
           continue
         fi
@@ -81,13 +99,13 @@ in
           continue
         fi
         mkdir -p "$target"
-        if mount -t drvfs -o ${agentDrvfs} "$source" "$target"; then
+        if mount -t drvfs -o "$opts" "$source" "$target"; then
           echo "mounted $source at $target"
         else
           echo "mounting $source at $target failed" >&2
           status=1
         fi
-      done < <(sed '1s/^\xEF\xBB\xBF//; s/\r$//; $a\' ${mountList} | tac)
+      done < <(sed '1s/^\xEF\xBB\xBF//; s/[[:space:]]*$//' ${mountList})
       exit $status
     '';
   };

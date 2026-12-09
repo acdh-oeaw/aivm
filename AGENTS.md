@@ -98,20 +98,17 @@ sudo/doas/su, no wheel, no docker group) on every variant; `linux-isolation.nix`
 `wsl-isolation-win-win-ai-lab.nix` import it and add how root stays reachable despite
 that, variant-specific since Incus and WSL have no common mechanism for it. On
 `win`/`win_ai_lab`, `wsl-isolation-win-win-ai-lab.nix` additionally restricts access to
-Windows and the LAN: interop disabled, Windows drives root-only, nftables rules, DNS
+Windows and the LAN: interop disabled, no Windows drive automount, nftables rules, DNS
 pinned. The only Windows folders the agent can reach are the ones listed in the root-owned
 `/var/lib/aivm/mounts`, which a boot service mounts. The build script leaves it empty
 and passes no tokens, so its image is public and can be handed on;
 `scripts/win_win_ai_lab/mount_and_inject.bat` adds the host's share and the tokens from
 `scripts/.env` afterwards, to a locally built or an imported image alike. Host-specific
 paths are deliberately kept out of the Nix config, so it evaluates the same on every
-Windows machine. The one exception is `win_ai_lab`'s D: at
-`/mnt/d`, identical on every lab PC and therefore a `fileSystems` entry in
-`gpu-llama-win-ai-lab.nix`. Its header documents the reasoning, the manual verification steps, and the gaps it
-does not close. Read it before modifying it; several settings appear redundant but are not.
-
-For the file-by-file breakdown of an installed WSL system and its first-time setup
-sequence, see the header of `nix/all/configuration-base-win-win-ai-lab.nix`.
+Windows machine — `win_ai_lab` included: `D:\LMStudio\models` reaches the VM as a `ro`
+line in `/var/lib/aivm/mounts`, written by `mount_and_inject.bat` on lab hosts.
+Read `wsl-isolation-win-win-ai-lab.nix` before modifying it; several settings appear
+redundant but are not.
 
 ## Conventions
 

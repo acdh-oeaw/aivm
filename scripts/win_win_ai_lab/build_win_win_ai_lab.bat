@@ -8,7 +8,7 @@ chcp 65001 >nul
 ::   VARIANT       nix\<VARIANT> is copied to /etc/nixos (win, win_ai_lab)
 ::   UPDATE_REPO   repository /etc/nixos is fetched from on every boot
 ::                 (nix/all/autobuild.nix: git pull origin main, nixos-rebuild switch)
-::   REBUILD_OPTS  extra arguments for the first nixos-rebuild, may be empty
+::                 the wrappers derive it from the nix\<VARIANT> submodule URL::   REBUILD_OPTS  extra arguments for the first nixos-rebuild, may be empty
 ::   DISTRONAME    name of the WSL distribution. Default aivm.
 :: The result holds nothing of this host or user, so it can be exported and handed on
 :: as it is: no /mnt/aivm share, no tokens. mount_and_inject.bat adds both, here or on
@@ -32,7 +32,7 @@ call "%~dp0copy_to_custom.bat"
 if errorlevel 1 (
     echo ERROR: copy_to_custom.bat failed.
     exit /b 1
-)
+    )
 
 :: download
 
@@ -132,8 +132,8 @@ if errorlevel 1 (
     exit /b 1
 )
 
-:: Two restarts are needed. WSL reads /etc/wsl.conf (default user, automount root
-:: /win, interop) when the instance starts, before NixOS activates. On the first
+:: Two restarts are needed. WSL reads /etc/wsl.conf (default user, automount, interop)
+:: when the instance starts, before NixOS activates. On the first
 :: start the new generation activates and writes the new wsl.conf, but this start
 :: still ran with the old one (drives under /mnt/c, ...). Only the second start
 :: runs fully with the new config. Use --shutdown, not --terminate (see
