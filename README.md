@@ -321,8 +321,7 @@ Then:
 ```
 
 If you want to add the default shared folder (host folder `C:\Users\<YOUR_USER>\aivm` and mounted
-into the VM at `/mnt/aivm`, and in the case of the AI lab PCs, the d drive is mounted at `/mnt/d`
-too.), and inject environment variables persisted under [./scripts/.env](./scripts/.env), you may
+into the VM at `/mnt/aivm`), and inject environment variables persisted under [./scripts/.env](./scripts/.env), you may
 also run
 ```
 .\mount_and_inject.bat
