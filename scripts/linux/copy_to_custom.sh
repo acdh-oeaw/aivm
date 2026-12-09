@@ -43,6 +43,7 @@ cp ../../nix/all/login-win-win-ai-lab.nix ../../nix/win_ai_lab/
 
 cp ../../nix/all/configuration-linux.nix ../../nix/linux/configuration.nix
 cp ../../nix/all/login-linux.nix ../../nix/linux/
+echo "incus.nix" > ../../nix/linux/.gitignore
 
 # -- win -------------------------------------------------------------------------------------------
 
