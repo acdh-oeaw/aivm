@@ -158,7 +158,7 @@ wsl.exe --shutdown
 :: Without it, main has no commits and every file is untracked, and git pull refuses
 :: to overwrite untracked files even when identical, so no boot would ever rebuild.
 echo Setting up auto update from %UPDATE_REPO% ...
-wsl.exe -d %DISTRONAME% -u root -- sh -c "cd /etc/nixos && git init -b main > /dev/null && git remote add origin %UPDATE_REPO% && git fetch origin main  > /dev/null && git reset origin/main"
+wsl.exe -d %DISTRONAME% -u root -- sh -c "cd /etc/nixos && git init -b main > /dev/null && git remote add origin %UPDATE_REPO% && git fetch origin main && git reset origin/main && git branch --set-upstream-to=origin/main main > /dev/null && git reset origin/main"
 if errorlevel 1 (
     echo ERROR: setting up auto update failed.
     exit /b 1
