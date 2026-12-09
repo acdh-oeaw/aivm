@@ -10,15 +10,11 @@ chcp 65001 >nul
 ::                 (nix/all/autobuild.nix: git pull origin main, nixos-rebuild switch)
 ::                 the wrappers derive it from the nix\<VARIANT> submodule URL
 ::   REBUILD_OPTS  extra arguments for the first nixos-rebuild, may be empty
-::   MOUNT_AIVM    1: share %USERPROFILE%\aivm as /mnt/aivm (via mount_aivm.bat),
-::                 0: leave it out, e.g. for an image that is exported and handed on;
-::                 run mount_aivm.bat on the target host then. Default 1.
-::   PASS_ENV      1: write the tokens from scripts\.env into the agent's ~/.profile,
-::                 0: leave them out. Default 1.
 ::   DISTRONAME    name of the WSL distribution. Default aivm.
+:: The result holds nothing of this host or user, so it can be exported and handed on
+:: as it is: no /mnt/aivm share, no tokens. mount_and_inject.bat adds both, here or on
+:: the host an exported image is imported on.
 if not defined DISTRONAME set "DISTRONAME=aivm"
-if not defined MOUNT_AIVM set "MOUNT_AIVM=1"
-if not defined PASS_ENV set "PASS_ENV=1"
 if not defined VARIANT (
     echo ERROR: VARIANT is not set; run scripts\win\build.bat or scripts\win_ai_lab\build.bat.
     exit /b 1
@@ -37,19 +33,6 @@ call "%~dp0copy_to_custom.bat"
 if errorlevel 1 (
     echo ERROR: copy_to_custom.bat failed.
     exit /b 1
-)
-
-:: Authentication tokens: loaded from scripts/.env (same file scripts/linux/build.sh
-:: reads), forwarded into the VM near the end. A missing file or var just ends up
-:: empty, same as the linux script. Skipped with PASS_ENV=0.
-set "CLAUDE_CODE_OAUTH_TOKEN="
-set "DHINFRA_API_KEY="
-set "ENVFILE=%~dp0..\.env"
-if "%PASS_ENV%"=="1" if exist "%ENVFILE%" (
-    for /f "usebackq eol=# tokens=1,* delims==" %%A in ("%ENVFILE%") do (
-        if "%%A"=="CLAUDE_CODE_OAUTH_TOKEN" set "CLAUDE_CODE_OAUTH_TOKEN=%%B"
-        if "%%A"=="DHINFRA_API_KEY" set "DHINFRA_API_KEY=%%B"
-    )
 )
 
 :: download
@@ -128,52 +111,6 @@ if errorlevel 1 (
     exit /b 1
 )
 
-:: Windows folders shared with the user "agent". They depend on this host,
-:: so they are not in the Nix config: wsl-isolation-win-win-ai-lab.nix mounts whatever
-:: /var/lib/aivm/mounts lists at every boot, one folder per line as
-:: "<mount point> <Windows path>", or "ro <mount point> <Windows path>" for a
-:: read-only folder. To change them later, edit that file as root and restart the distro.
-::   ro /mnt/c/Users/<u>/.vscode/extensions and ro /mnt/c/Users/<u>/vscode-remote-wsl
-::              the two VS Code folders of %USERNAME%, read-only (agent cannot plant
-::              a malicious extension Windows later runs) at the canonical paths, so
-::              in-VM VS Code resolves them as on Windows; the rest of C: stays
-::              invisible (WSL automount is off). Only with MOUNT_AIVM=1, since they
-::              name this host's user; for an image handed to another host, add the
-::              two lines there as root.
-::   ro /mnt/d/LMStudio/models
-::              win_ai_lab only, only if this host has a D: (gpu-llama-win-ai-lab.nix
-::              loads its model from there)
-::   /mnt/aivm  %USERPROFILE%\aivm, the agent's workspace, only with MOUNT_AIVM=1;
-::              added by mount_aivm.bat, which can also add it to an imported image
-:: Trailing whitespace (the CRs of cmd's line endings, and the spaces cmd's echo
-:: adds inside a ( ) block) is stripped at boot.
-if "%VARIANT%"=="win_ai_lab" if exist D:\ (
-    echo Writing /var/lib/aivm/mounts: ro /mnt/d/LMStudio/models D:\LMStudio\models
-    echo ro /mnt/d/LMStudio/models D:\LMStudio\models| wsl.exe -d %DISTRONAME% -u root -- sh -c "mkdir -p /var/lib/aivm && cat >> /var/lib/aivm/mounts"
-    if errorlevel 1 (
-        echo ERROR: writing the mount list failed.
-        exit /b 1
-    )
-)
-if "%MOUNT_AIVM%"=="1" (
-    echo Writing /var/lib/aivm/mounts: the two read-only VS Code folders
-    rem one echo per line: inside a ( ) block, cmd appends a space to each line
-    echo ro /mnt/c/Users/%USERNAME%/.vscode/extensions C:\Users\%USERNAME%\.vscode\extensions| wsl.exe -d %DISTRONAME% -u root -- sh -c "mkdir -p /var/lib/aivm && cat >> /var/lib/aivm/mounts"
-    if errorlevel 1 (
-        echo ERROR: writing the mount list failed.
-        exit /b 1
-    )
-    echo ro /mnt/c/Users/%USERNAME%/vscode-remote-wsl C:\Users\%USERNAME%\vscode-remote-wsl| wsl.exe -d %DISTRONAME% -u root -- sh -c "mkdir -p /var/lib/aivm && cat >> /var/lib/aivm/mounts"
-    if errorlevel 1 (
-        echo ERROR: writing the mount list failed.
-        exit /b 1
-    )
-    call "%~dp0mount_aivm.bat" %DISTRONAME%
-    if errorlevel 1 exit /b 1
-) else (
-    echo Skipping the /mnt/aivm share ^(MOUNT_AIVM=%MOUNT_AIVM%^).
-)
-
 :: nixos-unstable channel: agents.nix takes OpenCode from it
 :: (the 26.05 one segfaults).
 echo Adding the nixos-unstable channel ...
@@ -222,26 +159,12 @@ wsl.exe --shutdown
 :: Without it, main has no commits and every file is untracked, and git pull refuses
 :: to overwrite untracked files even when identical, so no boot would ever rebuild.
 echo Setting up auto update from %UPDATE_REPO% ...
-wsl.exe -d %DISTRONAME% -u root -- sh -c "cd /etc/nixos && git init -b main && git remote add origin %UPDATE_REPO% && git fetch origin main && git reset origin/main"
+wsl.exe -d %DISTRONAME% -u root -- sh -c "cd /etc/nixos && git init -b main > /dev/null && git remote add origin %UPDATE_REPO% && git fetch origin main  > /dev/null && git reset origin/main"
 if errorlevel 1 (
     echo ERROR: setting up auto update failed.
     exit /b 1
 )
 
-if "%PASS_ENV%"=="1" (
-    echo Writing authentication tokens into the VM ...
-    (
-        echo export CLAUDE_CODE_OAUTH_TOKEN=%CLAUDE_CODE_OAUTH_TOKEN%
-        echo export DHINFRA_API_KEY=%DHINFRA_API_KEY%
-    ) | wsl.exe -d %DISTRONAME% -u root -- sh -c "sed 's/\r$//' >> /home/agent/.profile"
-    if errorlevel 1 (
-        echo ERROR: writing authentication tokens failed.
-        exit /b 1
-    )
-) else (
-    echo Skipping authentication tokens ^(PASS_ENV=%PASS_ENV%^).
-)
-
-echo Done. Start it with: wsl -d %DISTRONAME%
+echo Finished building.
 
 endlocal

@@ -76,6 +76,14 @@ an entry nothing answers on); and a change to `configs/` only reaches a VM that 
 again. A folder that is meant to be created empty is marked with a `.gitkeep` file, since
 git cannot track an empty folder; the build scripts delete those after copying.
 
+**Skills render from Nix into one shared tree.** `nix/all/agent-skills.nix` renders the
+`agentSkills` option (skill id -> SKILL.md content) into an immutable store tree and links
+each skill into `/home/agent/.agents/skills/`, the location pi, codex and opencode read
+natively, plus separately per skill into `~/.claude/skills/` — Claude Code has no
+`~/.agents/skills` discovery but honors per-skill symlinks in its own folder. The links
+are `L+` tmpfiles entries, so a new skill is picked up at the next boot's self-rebuild,
+and session-local skills an agent installs land next to the links and die with the VM.
+
 **The VM rebuilds itself.** `autobuild.nix` runs `nixos-rebuild switch` on every boot, from
 `/etc/nixos` only. `linux` used to additionally import `/mnt/aivm/additions.nix` when that
 file existed, so an agent could make a package change permanent by writing to the shared
@@ -92,15 +100,15 @@ that, variant-specific since Incus and WSL have no common mechanism for it. On
 `win`/`win_ai_lab`, `wsl-isolation-win-win-ai-lab.nix` additionally restricts access to
 Windows and the LAN: interop disabled, no Windows drive automount, nftables rules, DNS
 pinned. The only Windows folders the agent can reach are the ones listed in the root-owned
-`/var/lib/aivm/mounts`, which the build script writes for the host it runs on and a boot
-service mounts; host-specific paths are deliberately kept out of the Nix config, so it
-evaluates the same on every Windows machine. The one exception is `win_ai_lab`'s D: at
-`/mnt/d`, identical on every lab PC and therefore a `fileSystems` entry in
-`gpu-llama-win-ai-lab.nix`. Its header documents the reasoning, the manual verification steps, and the gaps it
-does not close. Read it before modifying it; several settings appear redundant but are not.
-
-For the file-by-file breakdown of an installed WSL system and its first-time setup
-sequence, see the header of `nix/all/configuration-base-win-win-ai-lab.nix`.
+`/var/lib/aivm/mounts`, which a boot service mounts. The build script leaves it empty
+and passes no tokens, so its image is public and can be handed on;
+`scripts/win_win_ai_lab/mount_and_inject.bat` adds the host's share and the tokens from
+`scripts/.env` afterwards, to a locally built or an imported image alike. Host-specific
+paths are deliberately kept out of the Nix config, so it evaluates the same on every
+Windows machine — `win_ai_lab` included: `D:\LMStudio\models` reaches the VM as a `ro`
+line in `/var/lib/aivm/mounts`, written by `mount_and_inject.bat` on lab hosts.
+Read `wsl-isolation-win-win-ai-lab.nix` before modifying it; several settings appear
+redundant but are not.
 
 ## Conventions
 

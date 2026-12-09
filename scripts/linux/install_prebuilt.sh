@@ -1,18 +1,30 @@
 #!/usr/bin/env bash
 
-set -e
+IMG_PATH=/tmp/aivm-img.tar.gz
 
-IMG_PATH=/tmp/aivm.tar.xz
+set -e
 
 echo "downloading"
 if [ -f "$IMG_PATH" ]; then
   echo "already existing image at ${IMG_PATH}, using that"
 else
-  curl -o "$IMG_PATH" https://oeawcloud.oeaw.ac.at/public.php/dav/files/jsjkRarXL6RYtMt
+  curl -o "$IMG_PATH" https://oeawcloud.oeaw.ac.at/public.php/dav/files/AzNM3TAAYXrt7yx
 fi
 
 echo "importing"
-incus import "$IMG_PATH" aivm
+
+set +e
+
+incus image delete aivm-img 2> /dev/null
+
+set -e
+
+incus image import "$IMG_PATH" --alias aivm-img
+incus init aivm-img aivm --vm \
+  --config limits.cpu=4 \
+  --config limits.memory=8GiB \
+  --device root,size=100GiB \
+  --config security.secureboot=false
 
 echo "setting up shared folder"
 mkdir -p "$HOME"/aivm

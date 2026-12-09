@@ -7,6 +7,7 @@
     ./core.nix
     ./autobuild.nix
     ./agents.nix
+    ./agent-skills.nix
     ./user-separation.nix
     ./login-linux.nix
   ];
