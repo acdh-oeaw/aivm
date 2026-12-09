@@ -232,7 +232,7 @@ and is your primary mean of working with this VM on your own files (with a folde
 `C:\Users\<YOUR_USER>\aivm` on windows, and `~/aivm` on linux). Note that due to security concerns,
 only this folder should be shared. This has the downside that you need to move the data you're
 working on, into this folder and out of it again. Also note, that on windows hosts, the shared
-folder can introduce heavy io penalties, making reading and writing files slow (roughly two digit
+folder can introduce heavy io penalties, making reading and writing files slow (roughly two order of
 magnitude slower), especially if you're dealing with many small files. If slow file operations are a
 concern, you might want to move your data processing into the VM entirely, and importing and
 exporting data via git to a remote repo.
