@@ -68,6 +68,7 @@ call :copy all\configuration-win.nix win\configuration.nix || exit /b 1
 
 call :copy all\configuration-win-ai-lab.nix win_ai_lab\configuration.nix || exit /b 1
 call :copy all\gpu-llama-win-ai-lab.nix win_ai_lab\ || exit /b 1
+call :copy all\llama-management-skill-win-ai-lab.nix win_ai_lab\ || exit /b 1
 
 endlocal
 exit /b 0
