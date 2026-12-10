@@ -53,4 +53,5 @@ cp ../../nix/all/configuration-win.nix ../../nix/win/configuration.nix
 
 cp ../../nix/all/configuration-win-ai-lab.nix ../../nix/win_ai_lab/configuration.nix
 cp ../../nix/all/gpu-llama-win-ai-lab.nix ../../nix/win_ai_lab/
+cp ../../nix/all/llama-management-skill-win-ai-lab.nix ../../nix/win_ai_lab/
 
