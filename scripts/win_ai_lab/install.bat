@@ -34,9 +34,7 @@ if errorlevel 1 (
 wsl.exe --terminate aivm >nul
 
 echo done
-pause
 exit /b 0
 
 :fail
-pause
 exit /b 1
