@@ -14,8 +14,8 @@ Convenient sandboxed AI agents, tools included and forking friendly.
   - [linux](#linux-1)
 - [usage inside the VM](#usage-inside-the-vm)
 - [LLM API authentication](#llm-api-authentication)
-  - [Injecting vars into a pre-existing and running VM](#injecting-vars-into-a-pre-existing-and-running-vm)
-  - [Injecting vars during building](#injecting-vars-during-building)
+  - [Injecting authentication tokens into a pre-existing and running VM](#injecting-authentication-tokens-into-a-pre-existing-and-running-vm)
+  - [Injecting authentication tokens during building](#injecting-authentication-tokens-during-building)
 - [how to build and adapt a VM](#how-to-build-and-adapt-a-vm)
   - [windows](#windows-2)
   - [linux](#linux-2)
@@ -259,7 +259,7 @@ provider requires it. Currently this VM supports DH Infra and claude code tokens
 inside the VM with the environment variables `DHINFRA_API_KEY` (enabled in `opencode` and `pi`) and
 `CLAUDE_CODE_OAUTH_TOKEN` for `claude`. You can set them in one of the two following ways.
 
-## Injecting vars into a pre-existing and running VM
+## Injecting authentication tokens into a pre-existing and running VM
 
 inside the VM, regardless of host
 ```
@@ -276,7 +276,7 @@ On a linux host, outside of the VM
 incus exec aivm -- bash -lc "echo 'export DHINFRA_API_KEY=<INSERT_TOKEN_HERE>' >> /home/agent/.profile"
 ```
 
-## Injecting vars during building
+## Injecting authentication tokens during building
 
 If you build yourself, you may either set and export them as environment variables on your host,
 before building (e.g. on linux `export DHINFRA_API_KEY`, on windows `$env:DHINFRA_API_KEY =
