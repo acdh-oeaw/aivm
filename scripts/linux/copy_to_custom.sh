@@ -43,6 +43,7 @@ cp ../../nix/all/login-win-win-ai-lab.nix ../../nix/win_ai_lab/
 
 cp ../../nix/all/configuration-linux.nix ../../nix/linux/configuration.nix
 cp ../../nix/all/login-linux.nix ../../nix/linux/
+echo "incus.nix" > ../../nix/linux/.gitignore
 
 # -- win -------------------------------------------------------------------------------------------
 
@@ -52,4 +53,5 @@ cp ../../nix/all/configuration-win.nix ../../nix/win/configuration.nix
 
 cp ../../nix/all/configuration-win-ai-lab.nix ../../nix/win_ai_lab/configuration.nix
 cp ../../nix/all/gpu-llama-win-ai-lab.nix ../../nix/win_ai_lab/
+cp ../../nix/all/llama-management-skill-win-ai-lab.nix ../../nix/win_ai_lab/
 
