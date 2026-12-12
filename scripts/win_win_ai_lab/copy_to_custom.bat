@@ -55,6 +55,12 @@ call :copy all\wsl-isolation-win-win-ai-lab.nix win_ai_lab\ || exit /b 1
 call :copy all\login-win-win-ai-lab.nix win\ || exit /b 1
 call :copy all\login-win-win-ai-lab.nix win_ai_lab\ || exit /b 1
 
+call :copy all\home-backup.nix win\ || exit /b 1
+call :copy all\home-backup.nix win_ai_lab\ || exit /b 1
+
+call :copy all\gcm-browser-auth.nix win\ || exit /b 1
+call :copy all\gcm-browser-auth.nix win_ai_lab\ || exit /b 1
+
 :: -- linux -----------------------------------------------------------------------------------------
 
 call :copy all\configuration-linux.nix linux\configuration.nix || exit /b 1

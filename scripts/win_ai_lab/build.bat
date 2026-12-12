@@ -5,7 +5,14 @@ setlocal
 :: in scripts\win_win_ai_lab\build_win_win_ai_lab.bat, shared with win.
 
 set "VARIANT=win_ai_lab"
-set "UPDATE_REPO=https://github.com/acdh-oeaw/aivm-nix-win-ai-lab.git"
+
+:: The repository /etc/nixos is fetched from on every boot: the URL of the
+:: nix\win_ai_lab submodule.
+for /f "usebackq delims=" %%u in (`git -C "%~dp0..\.." config -f .gitmodules --get submodule.nix/win_ai_lab.url`) do set "UPDATE_REPO=%%u"
+if not defined UPDATE_REPO (
+    echo ERROR: could not read submodule.nix/win_ai_lab.url from .gitmodules
+    exit /b 1
+)
 
 :: The CUDA cache is passed to the first nixos-rebuild on the command line: the
 :: nix.settings in gpu-llama-win-ai-lab.nix only take effect after that build.

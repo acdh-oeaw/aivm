@@ -1,4 +1,4 @@
-{ config, lib, pkgs, ... }:
+{ lib, pkgs, ... }:
 
 let
   llamaCpp = pkgs.llama-cpp.override { cudaSupport = true; };
@@ -105,89 +105,73 @@ in
   };
 
   config = {
-    nix.settings = {
-      substituters = [ "https://cache.nixos-cuda.org" ];
-      trusted-public-keys = [
-        "cache.nixos-cuda.org:74DUi4Ye579gUqzH4ziL9IyiJBlDpMRn9MBN8oNan9M="
-      ];
-    };
-
-    # D: holds the model (modelPath). Every AI lab PC has one, so unlike the host-specific
-    # folders in /var/lib/aivm/mounts (wsl-isolation-win-win-ai-lab.nix) it is a fixed
-    # entry. Same drvfs options as those: read/write for the agent, nobody else. nofail
-    # keeps a host without D: booting instead of dropping into emergency mode;
-    # scripts\win_ai_lab\build.bat checks that it is mounted.
-    fileSystems."/mnt/d" = {
-      device = "D:";
-      fsType = "drvfs";
-      options = [
-        "uid=${toString config.userSeparation.uid}"
-        "gid=${toString config.users.groups.users.gid}"
-        "umask=077"
-        "nofail"
-      ];
-    };
-
-    wsl.useWindowsDriver = true;
-    hardware.graphics.enable = true;
-    nixpkgs.config.allowUnfree = true;
-
-    environment.sessionVariables.LD_LIBRARY_PATH = [ "/usr/lib/wsl/lib" ];
-
-    environment.shellAliases.nvidia-smi = "${nvidiaSmi}/bin/nvidia-smi";
-
-    environment.systemPackages = [
-      llamaCpp
-      nvidiaSmi
-      oc
+  nix.settings = {
+    substituters = [ "https://cache.nixos-cuda.org" ];
+    trusted-public-keys = [
+      "cache.nixos-cuda.org:74DUi4Ye579gUqzH4ziL9IyiJBlDpMRn9MBN8oNan9M="
     ];
+  };
 
-    systemd.user.services.llama-server = {
-      description = "llama.cpp server (local model for opencode)";
-      unitConfig.ConditionUser = "agent";
+  wsl.useWindowsDriver = true;
+  hardware.graphics.enable = true;
+  nixpkgs.config.allowUnfree = true;
 
-      wantedBy = [ "default.target" ];
+  environment.sessionVariables.LD_LIBRARY_PATH = [ "/usr/lib/wsl/lib" ];
 
-      environment.LD_LIBRARY_PATH = "/usr/lib/wsl/lib";
+  environment.shellAliases.nvidia-smi = "${nvidiaSmi}/bin/nvidia-smi";
 
-      serviceConfig = {
+  environment.systemPackages = [
+    llamaCpp
+    nvidiaSmi
+    oc
+  ];
+
+  systemd.user.services.llama-server = {
+    description = "llama.cpp server (local model for opencode)";
+    unitConfig.ConditionUser = "agent";
+
+    wantedBy = [ "default.target" ];
+
+    environment.LD_LIBRARY_PATH = "/usr/lib/wsl/lib";
+
+    serviceConfig = {
         ExecStart = "${llamaStart}";
-        Restart = "on-failure";
-        RestartSec = 5;
-      };
+      Restart = "on-failure";
+      RestartSec = 5;
     };
+  };
 
     # The local model is what this variant exists for, so the agents start on it; the
     # cloud providers stay a model switch away.
     agents.defaultModel = "llamacpp/${cfg.modelId}";
 
-    agents.extraOpencodeProviders.llamacpp = {
-      npm = "@ai-sdk/openai-compatible";
-      name = "llama-server (local)";
+  agents.extraOpencodeProviders.llamacpp = {
+    npm = "@ai-sdk/openai-compatible";
+    name = "llama-server (local)";
       options.baseURL = "http://127.0.0.1:${cfg.port}/v1";
       models.${cfg.modelId} = {
         name = cfg.modelName;
-        limit = {
+      limit = {
           context = lib.toInt cfg.context;
-          output = 8192;
-        };
+        output = 8192;
       };
     };
+  };
 
-    # llama-server checks no key, but pi lists a model only once it has one to send.
-    agents.extraPiProviders.llamacpp = {
-      name = "llama-server (local)";
+  # llama-server checks no key, but pi lists a model only once it has one to send.
+  agents.extraPiProviders.llamacpp = {
+    name = "llama-server (local)";
       baseUrl = "http://127.0.0.1:${cfg.port}/v1";
-      api = "openai-completions";
-      apiKey = "none";
-      models = [
-        {
+    api = "openai-completions";
+    apiKey = "none";
+    models = [
+      {
           id = cfg.modelId;
           name = cfg.modelName;
           contextWindow = lib.toInt cfg.context;
-          maxTokens = 8192;
-        }
-      ];
-    };
+        maxTokens = 8192;
+      }
+    ];
+  };
   };
 }

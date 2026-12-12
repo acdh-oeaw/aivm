@@ -4,7 +4,13 @@ cd "$(dirname "$(realpath "$0")")"
 ./copy_to_custom.sh
 
 BASE_VM="aivm"
-UPDATE_REPO="https://github.com/acdh-oeaw/aivm-nix-linux.git"
+
+# The repository /etc/nixos is fetched from on every boot: the URL of the
+# nix/linux submodule.
+UPDATE_REPO=$(git -C ../.. config -f .gitmodules --get submodule.nix/linux.url) || {
+    echo "ERROR: could not read submodule.nix/linux.url from .gitmodules" >&2
+    exit 1
+}
 
 incus stop "$BASE_VM" 2> /dev/null
 incus delete "$BASE_VM" 2> /dev/null
