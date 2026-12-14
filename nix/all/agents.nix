@@ -135,7 +135,7 @@ in
                   "glm-5.3-flash".name = "glm-5.3-flash";
                 };
               };
-              "llama.cpp" = {
+              "acdh-v100" = {
                 npm = "@ai-sdk/openai-compatible";
                 name = "ACDH V100";
                 options = {
@@ -167,7 +167,7 @@ in
                   { id = "glm-5.3-flash"; name = "glm-5.3-flash"; }
                 ];
               };
-              "llama.cpp" = {
+              "acdh-v100" = {
                 name = "ACDH V100";
                 baseUrl = "https://llama.acdh-dev.oeaw.ac.at/v1";
                 api = "openai-completions";
