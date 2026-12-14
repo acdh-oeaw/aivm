@@ -80,6 +80,23 @@ with your host OS, it's recommended to use `BTRFS` or `ZFS` as storage backend d
 offers automatic deduplication which saves significant disk usage when dealing with multiple VMs and
 copies. Also, it is recommended to set up incus so that you can use as non-root.
 
+Note that on some linux hosts it has been observed that the firewall prevents incus VMs from having
+network access. If your AIVM doesn't have internet access, double check that it's due to the host
+setup and not the VM itself, by trying out another VM:
+
+```
+incus launch images:debian/13 debian13 --vm 
+incus exec debian13 -- bash
+ping oeaw.ac.at
+```
+
+Should you also not have access in that fresh VM, than it's most likely a firewall issue on your
+host. This was fixed on a Linux mint machine with
+
+```
+sudo ufw allow in on incusbr0 to any port 67 proto udp
+```
+
 # How to use a pre-built VM
 
 ## windows
@@ -253,6 +270,18 @@ to the section [customize](#customize).
 
 Authentication with claude code or codex can be done by simpling starting `claude` or `codex` and
 following the instructions.
+
+Note that with `codex`, the usual option for headless setups 'Device Code' is disabled at the ACDH
+for security reasons, and the first option requires a one-time manual work-around by:
+
+- launching `codex` in one terminal, choosing first option "Sign in with ChatGPT", copy-pasting the
+  url to your browser (looks like
+  `https://auth.openai.com/oauth/authorize?response_type=code&client_id=...`)
+- authenticating in the browser, then the browser would redirect but that page fails due to no agent
+  running on your host. Copy that url from the browser.
+- open second terminal (keep the first one with codex running!), and do `curl '<URL>'`, e.g. `curl
+  'https://auth.openai.com/oauth/authorize?response_type=code&client_id=...'`
+- run `codex` in second terminal and you should be logged in. Close the first terminal
 
 Alternatively, you may use authentication tokens for increased reproducibility or if the provider
 requires it. Currently this VM supports DH Infra, the ACDH's V100 and claude code tokens. These are
