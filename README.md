@@ -14,7 +14,7 @@ Convenient sandboxed AI agents, tools included and forking friendly.
   - [linux](#linux-1)
 - [usage inside the VM](#usage-inside-the-vm)
 - [LLM API authentication](#llm-api-authentication)
-  - [Injecting authentication tokens into a pre-existing and running VM](#injecting-authentication-tokens-into-a-pre-existing-and-running-vm)
+  - [Injecting authentication tokens into a running VM](#injecting-authentication-tokens-into-a-running-vm)
   - [Injecting authentication tokens during building](#injecting-authentication-tokens-during-building)
 - [how to build and adapt a VM](#how-to-build-and-adapt-a-vm)
   - [windows](#windows-2)
@@ -254,14 +254,18 @@ to the section [customize](#customize).
 Authentication with claude code or codex can be done by simpling starting `claude` or `codex` and
 following the instructions.
 
-Alternatively, you may also use authentication tokens for increased reproducibility or if the
-provider requires it. Currently this VM supports DH Infra and claude code tokens. These are used
-inside the VM with the environment variables `DHINFRA_API_KEY` (enabled in `opencode` and `pi`) and
-`CLAUDE_CODE_OAUTH_TOKEN` for `claude`. You can set them in one of the two following ways.
+Alternatively, you may use authentication tokens for increased reproducibility or if the provider
+requires it. Currently this VM supports DH Infra, the ACDH's V100 and claude code tokens. These are
+used inside the VM with the environment variables:
+- `DHINFRA_API_KEY`: for [DH infra](https://www.dhinfra.at/), enabled in `opencode`and `pi`
+- `ACDH_V100_API_KEY`: for the ACDH's V100, enabled in `opencode`and `pi`
+- `CLAUDE_CODE_OAUTH_TOKEN` for `claude`. 
 
-## Injecting authentication tokens into a pre-existing and running VM
+You can set them in one of the two following ways.
 
-inside the VM, regardless of host
+## Injecting authentication tokens into a running VM
+
+For example, with `DHINFRA_API_KEY`, inside the VM, regardless of host
 ```
 echo 'export DHINFRA_API_KEY=<INSERT_TOKEN_HERE>' >> /home/agent/.profile
 ```
